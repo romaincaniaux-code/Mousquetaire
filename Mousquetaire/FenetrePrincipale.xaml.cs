@@ -47,12 +47,12 @@ public partial class FenetrePrincipale : Window
 
     private void SuiviCommandes_Click(object sender, RoutedEventArgs e)
     {
-        ContentFrame.Navigate(new CommandesPage());
+        ContentFrame.Navigate(new CommandesPage(estResponsable: true));
     }
 
     private void MesCommandes_Click(object sender, RoutedEventArgs e)
     {
-        ContentFrame.Navigate(new CommandesPage(utilisateur.IdZone, utilisateur.IdUtilisateur));
+        ContentFrame.Navigate(new CommandesPage(utilisateur.IdZone));
     }
 
     private void AccueilMenu_Click(object sender, RoutedEventArgs e)

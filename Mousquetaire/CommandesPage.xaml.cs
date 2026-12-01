@@ -10,13 +10,18 @@ namespace Mousquetaire;
 public partial class CommandesPage : Page
 {
     private readonly int? idZone;
-    private readonly int? idPreparateur;
 
-    public CommandesPage(int? idZone = null, int? idPreparateur = null)
+    public CommandesPage(int? idZone = null, bool estResponsable = false)
     {
         InitializeComponent();
         this.idZone = idZone;
-        this.idPreparateur = idPreparateur;
+
+        if (!estResponsable)
+        {
+            CommandesGridView.Columns.Remove(PreparateurColumn);
+            CommandesGridView.Columns.Remove(StatutGlobalColumn);
+        }
+
         Loaded += CommandesPage_Loaded;
     }
 
@@ -33,13 +38,10 @@ public partial class CommandesPage : Page
                 {
                     var quantite = reader.GetInt32(reader.GetOrdinal("quantite"));
                     var quantitePreparee = reader.GetInt32(reader.GetOrdinal("quantitePreparee"));
-                    var statutCommande = reader.GetString(reader.GetOrdinal("statutCommande")) switch
-                    {
-                        "EnCours" => "En cours",
-                        "Importee" => "Importée",
-                        "Terminee" => "Terminée",
-                        var statut => statut
-                    };
+                    var statutCommande = FormaterStatut(
+                        reader.GetString(reader.GetOrdinal("statutCommande")));
+                    var statutPreparation = FormaterStatut(
+                        reader.GetString(reader.GetOrdinal("statutPreparation")));
                     var avancement = quantite == 0
                         ? 0
                         : Math.Round((double)quantitePreparee / quantite * 100);
@@ -52,7 +54,8 @@ public partial class CommandesPage : Page
                         Avancement = string.Create(
                             CultureInfo.CurrentCulture,
                             $"{avancement:0}% ({quantitePreparee}/{quantite})"),
-                        Statut = statutCommande,
+                        StatutZone = statutPreparation,
+                        StatutGlobal = statutCommande,
                         Magasin = reader.GetString(reader.GetOrdinal("magasin"))
                     };
                 },
@@ -67,10 +70,6 @@ public partial class CommandesPage : Page
                 new SqlParameter("@idZone", System.Data.SqlDbType.Int)
                 {
                     Value = idZone.HasValue ? idZone.Value : DBNull.Value
-                },
-                new SqlParameter("@idPreparateur", System.Data.SqlDbType.Int)
-                {
-                    Value = idPreparateur.HasValue ? idPreparateur.Value : DBNull.Value
                 });
 
             CommandesListView.ItemsSource = commandes;
@@ -82,5 +81,16 @@ public partial class CommandesPage : Page
         {
             StatusText.Text = $"Erreur SQL {ex.Number} : {ex.Message}";
         }
+    }
+
+    private static string FormaterStatut(string statut)
+    {
+        return statut switch
+        {
+            "EnCours" => "En cours",
+            "Importee" => "Importée",
+            "Terminee" => "Terminée",
+            var valeur => valeur
+        };
     }
 }

@@ -65,19 +65,36 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="StatutBadgeStyle" TargetType="Border">
+        <Style x:Key="StatutZoneBadgeStyle" TargetType="Border">
             <Setter Property="Background" Value="#EEF0F3" />
             <Style.Triggers>
-                <DataTrigger Binding="{Binding Statut}" Value="En cours">
+                <DataTrigger Binding="{Binding StatutZone}" Value="En cours">
                     <Setter Property="Background" Value="#E6EFFA" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding Statut}" Value="Terminée">
+                <DataTrigger Binding="{Binding StatutZone}" Value="Terminée">
                     <Setter Property="Background" Value="#E5F2E9" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding Statut}" Value="En attente">
+                <DataTrigger Binding="{Binding StatutZone}" Value="En attente">
                     <Setter Property="Background" Value="#FFF4D6" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding Statut}" Value="Produit manquant">
+                <DataTrigger Binding="{Binding StatutZone}" Value="Produit manquant">
+                    <Setter Property="Background" Value="#F8E8E8" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatutGlobalBadgeStyle" TargetType="Border">
+            <Setter Property="Background" Value="#EEF0F3" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatutGlobal}" Value="En cours">
+                    <Setter Property="Background" Value="#E6EFFA" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatutGlobal}" Value="Terminée">
+                    <Setter Property="Background" Value="#E5F2E9" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatutGlobal}" Value="En attente">
+                    <Setter Property="Background" Value="#FFF4D6" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatutGlobal}" Value="Produit manquant">
                     <Setter Property="Background" Value="#F8E8E8" />
                 </DataTrigger>
             </Style.Triggers>
@@ -129,7 +146,7 @@
             ScrollViewer.VerticalScrollBarVisibility="Auto"
             ItemContainerStyle="{StaticResource CommandeRowStyle}">
             <ListView.View>
-                <GridView ColumnHeaderContainerStyle="{StaticResource CommandesHeaderStyle}">
+                <GridView x:Name="CommandesGridView" ColumnHeaderContainerStyle="{StaticResource CommandesHeaderStyle}">
                     <GridViewColumn
                         Width="130"
                         DisplayMemberBinding="{Binding NumeroCommande}"
@@ -154,6 +171,7 @@
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn
+                        x:Name="PreparateurColumn"
                         Width="170"
                         DisplayMemberBinding="{Binding Preparateur}"
                         Header="Préparateur" />
@@ -161,14 +179,29 @@
                         Width="180"
                         DisplayMemberBinding="{Binding Avancement}"
                         Header="Avancement" />
-                    <GridViewColumn Width="170" Header="Statut">
+                    <GridViewColumn Width="150" Header="Statut zone">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
                                 <Border Padding="10,3"
                                         HorizontalAlignment="Left"
                                         CornerRadius="10"
-                                        Style="{StaticResource StatutBadgeStyle}">
-                                    <TextBlock Text="{Binding Statut}"
+                                        Style="{StaticResource StatutZoneBadgeStyle}">
+                                    <TextBlock Text="{Binding StatutZone}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#334155" />
+                                </Border>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn x:Name="StatutGlobalColumn" Width="160" Header="Statut global">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Padding="10,3"
+                                        HorizontalAlignment="Left"
+                                        CornerRadius="10"
+                                        Style="{StaticResource StatutGlobalBadgeStyle}">
+                                    <TextBlock Text="{Binding StatutGlobal}"
                                                FontSize="11"
                                                FontWeight="SemiBold"
                                                Foreground="#334155" />

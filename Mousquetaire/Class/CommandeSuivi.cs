@@ -12,7 +12,9 @@ public sealed class CommandeSuivi
 
     public string Avancement { get; init; } = string.Empty;
 
-    public string Statut { get; init; } = string.Empty;
+    public string StatutZone { get; init; } = string.Empty;
+
+    public string StatutGlobal { get; init; } = string.Empty;
 
     public string Magasin { get; init; } = string.Empty;
 }
