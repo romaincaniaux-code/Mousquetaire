@@ -10,6 +10,8 @@ public sealed class CommandeSuivi
 
     public string Avancement { get; init; } = string.Empty;
 
+    public double AvancementPourcentage { get; init; }
+
     public string StatutZone { get; init; } = string.Empty;
 
     public string StatutGlobal { get; init; } = string.Empty;

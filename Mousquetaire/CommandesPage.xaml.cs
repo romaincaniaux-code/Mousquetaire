@@ -15,6 +15,9 @@ public partial class CommandesPage : Page
     private readonly int? idZone;
     private readonly int? idPreparateur;
     private ICollectionView? commandesView;
+    private GridViewColumn? colonneTriee;
+    private string? enteteColonneTriee;
+    private ListSortDirection directionTri = ListSortDirection.Ascending;
 
     public CommandesPage(
         int? idZone = null,
@@ -65,6 +68,7 @@ public partial class CommandesPage : Page
                         IdCommande = reader.GetInt32(reader.GetOrdinal("idCommande")),
                         Zone = reader.GetString(reader.GetOrdinal("zone")),
                         Avancement = $"{avancement:0}% ({quantitePreparee}/{quantite})",
+                        AvancementPourcentage = avancement,
                         StatutZone = statutPreparation,
                         StatutGlobal = statutCommande,
                         Magasin = reader.GetString(reader.GetOrdinal("magasin"))
@@ -108,6 +112,52 @@ public partial class CommandesPage : Page
         {
             StatusText.Text = $"Erreur SQL {ex.Number} : {ex.Message}";
         }
+    }
+
+    private void CommandeHeader_Click(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is not GridViewColumnHeader header
+            || header.Column is not GridViewColumn colonne
+            || commandesView is null)
+        {
+            return;
+        }
+
+        string? propriete = colonne == NumeroCommandeColumn ? nameof(CommandeSuivi.IdCommande)
+            : colonne == MagasinColumn ? nameof(CommandeSuivi.Magasin)
+            : colonne == ZoneColumn ? nameof(CommandeSuivi.Zone)
+            : colonne == AvancementColumn ? nameof(CommandeSuivi.AvancementPourcentage)
+            : colonne == StatutZoneColumn ? nameof(CommandeSuivi.StatutZone)
+            : colonne == StatutGlobalColumn ? nameof(CommandeSuivi.StatutGlobal)
+            : null;
+
+        if (propriete is null)
+        {
+            return;
+        }
+
+        if (colonneTriee == colonne)
+        {
+            directionTri = directionTri == ListSortDirection.Ascending
+                ? ListSortDirection.Descending
+                : ListSortDirection.Ascending;
+        }
+        else
+        {
+            if (colonneTriee is not null)
+            {
+                colonneTriee.Header = enteteColonneTriee;
+            }
+
+            colonneTriee = colonne;
+            enteteColonneTriee = colonne.Header?.ToString();
+            directionTri = ListSortDirection.Ascending;
+        }
+
+        commandesView.SortDescriptions.Clear();
+        commandesView.SortDescriptions.Add(new SortDescription(propriete, directionTri));
+        commandesView.Refresh();
+        colonne.Header = $"{enteteColonneTriee} {(directionTri == ListSortDirection.Ascending ? "↑" : "↓")}";
     }
 
     private void Filtre_TextChanged(object sender, TextChangedEventArgs e)
