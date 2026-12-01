@@ -52,7 +52,10 @@ public partial class FenetrePrincipale : Window
 
     private void MesCommandes_Click(object sender, RoutedEventArgs e)
     {
-        ContentFrame.Navigate(new CommandesPage(utilisateur.IdZone));
+        ContentFrame.Navigate(new CommandesPage(
+            utilisateur.IdZone,
+            idPreparateur: utilisateur.IdUtilisateur,
+            estPreparateur: true));
     }
 
     private void AccueilMenu_Click(object sender, RoutedEventArgs e)
@@ -66,8 +69,6 @@ public partial class FenetrePrincipale : Window
     private void AssignerPreparateurs_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void ComptesUtilisateurs_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void RolesEtZones_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void DetailsCommandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void StatutPreparation_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void DemanderPalette_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void PalettesDisponibles_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void ListeDemandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
@@ -77,7 +78,7 @@ public partial class FenetrePrincipale : Window
 
     private void LogoutMenu_Click(object sender, RoutedEventArgs e)
     {
-        var loginWindow = new MainWindow();
+        MainWindow loginWindow = new MainWindow();
         loginWindow.Show();
         Close();
     }

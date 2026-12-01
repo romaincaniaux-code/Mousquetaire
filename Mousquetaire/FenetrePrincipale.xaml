@@ -22,11 +22,10 @@
                 <MenuItem Header="Rôles et zones" Click="RolesEtZones_Click" />
             </MenuItem>
 
-            <MenuItem x:Name="PreparateurCommandesMenu" Header="Commandes" Visibility="Collapsed">
-                <MenuItem Header="Mes commandes" Click="MesCommandes_Click" />
-                <MenuItem Header="Détails des commandes" Click="DetailsCommandes_Click" />
-                <MenuItem Header="Statut de préparation" Click="StatutPreparation_Click" />
-            </MenuItem>
+            <MenuItem x:Name="PreparateurCommandesMenu"
+                      Header="Mes commandes"
+                      Click="MesCommandes_Click"
+                      Visibility="Collapsed" />
             <MenuItem x:Name="PreparateurReapproMenu" Header="Réapprovisionnement picking" Visibility="Collapsed">
                 <MenuItem Header="Demander une palette" Click="DemanderPalette_Click" />
                 <MenuItem Header="Palettes disponibles" Click="PalettesDisponibles_Click" />

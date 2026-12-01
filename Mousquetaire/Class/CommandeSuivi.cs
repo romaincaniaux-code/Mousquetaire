@@ -8,8 +8,6 @@ public sealed class CommandeSuivi
 
     public string Zone { get; init; } = string.Empty;
 
-    public string Preparateur { get; init; } = string.Empty;
-
     public string Avancement { get; init; } = string.Empty;
 
     public string StatutZone { get; init; } = string.Empty;

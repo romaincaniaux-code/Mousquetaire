@@ -5,9 +5,6 @@ using Mousquetaire.Models;
 
 namespace Mousquetaire
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         public MainWindow()
@@ -17,8 +14,7 @@ namespace Mousquetaire
 
         private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(LoginTextBox.Text) ||
-                string.IsNullOrWhiteSpace(PasswordInput.Password))
+            if (string.IsNullOrWhiteSpace(LoginTextBox.Text) || string.IsNullOrWhiteSpace(PasswordInput.Password))
             {
                 AfficherStatut("Veuillez renseigner votre identifiant et votre mot de passe.");
                 return;
@@ -26,7 +22,7 @@ namespace Mousquetaire
 
             try
             {
-                var utilisateur = await StoredProcedureExecutor.QuerySingleAsync(
+                Utilisateur? utilisateur = await StoredProcedureExecutor.QuerySingleAsync(
                     "dbo.AuthentifierUtilisateur",
                     reader => new Utilisateur
                     {
@@ -54,7 +50,7 @@ namespace Mousquetaire
                     return;
                 }
 
-                var fenetrePrincipale = new FenetrePrincipale(utilisateur);
+                FenetrePrincipale fenetrePrincipale = new FenetrePrincipale(utilisateur);
                 fenetrePrincipale.Show();
                 Close();
             }

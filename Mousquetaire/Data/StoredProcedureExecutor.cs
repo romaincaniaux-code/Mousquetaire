@@ -13,7 +13,7 @@ public static class StoredProcedureExecutor
             procedureName,
             async reader =>
             {
-                var results = new List<T>();
+                List<T> results = new List<T>();
                 while (await reader.ReadAsync())
                 {
                     results.Add(map(reader));
@@ -39,7 +39,7 @@ public static class StoredProcedureExecutor
                     return null;
                 }
 
-                var result = map(reader);
+                T result = map(reader);
 
                 if (await reader.ReadAsync())
                 {
@@ -57,8 +57,8 @@ public static class StoredProcedureExecutor
         Func<SqlDataReader, Task<TResult>> readResult,
         SqlParameter[] parameters)
     {
-        await using var connection = new SqlConnection(DatabaseConfiguration.ConnectionString);
-        await using var command = new SqlCommand(procedureName, connection)
+        await using SqlConnection connection = new SqlConnection(DatabaseConfiguration.ConnectionString);
+        await using SqlCommand command = new SqlCommand(procedureName, connection)
         {
             CommandType = System.Data.CommandType.StoredProcedure
         };
@@ -66,7 +66,7 @@ public static class StoredProcedureExecutor
         command.Parameters.AddRange(parameters);
 
         await connection.OpenAsync();
-        await using var reader = await command.ExecuteReaderAsync();
+        await using SqlDataReader reader = await command.ExecuteReaderAsync();
 
         return await readResult(reader);
     }
