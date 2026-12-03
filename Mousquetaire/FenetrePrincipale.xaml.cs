@@ -1,8 +1,13 @@
+<<<<<<< HEAD
 using Microsoft.Win32;
 using Mousquetaire.Models;
 using System.Security.Cryptography;
 using System.Windows;
 using System.IO;
+=======
+using System.Windows;
+using Mousquetaire.Models;
+>>>>>>> origin/dev
 
 namespace Mousquetaire;
 
@@ -50,12 +55,23 @@ public partial class FenetrePrincipale : Window
 
     private void SuiviCommandes_Click(object sender, RoutedEventArgs e)
     {
+<<<<<<< HEAD
         ContentFrame.Navigate(new CommandesPage());
+=======
+        ContentFrame.Navigate(new CommandesPage(estResponsable: true));
+>>>>>>> origin/dev
     }
 
     private void MesCommandes_Click(object sender, RoutedEventArgs e)
     {
+<<<<<<< HEAD
         ContentFrame.Navigate(new CommandesPage(utilisateur.IdZone, utilisateur.IdUtilisateur));
+=======
+        ContentFrame.Navigate(new CommandesPage(
+            utilisateur.IdZone,
+            idPreparateur: utilisateur.IdUtilisateur,
+            estPreparateur: true));
+>>>>>>> origin/dev
     }
 
     private void AccueilMenu_Click(object sender, RoutedEventArgs e)
@@ -63,6 +79,7 @@ public partial class FenetrePrincipale : Window
         ContentFrame.Content = null;
     }
 
+<<<<<<< HEAD
     private void ImporterCommandes_Click(object sender, RoutedEventArgs e)
     {
         var dialogue = new OpenFileDialog
@@ -88,12 +105,19 @@ public partial class FenetrePrincipale : Window
     {
         ContentFrame.Navigate(new CommandesPage());
     }
+=======
+    private void ImporterCommandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
+    private void CommandesImportees_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
+>>>>>>> origin/dev
     private void RepartitionCommandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void AssignerPreparateurs_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void ComptesUtilisateurs_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void RolesEtZones_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
+<<<<<<< HEAD
     private void DetailsCommandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void StatutPreparation_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
+=======
+>>>>>>> origin/dev
     private void DemanderPalette_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void PalettesDisponibles_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void ListeDemandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
@@ -103,7 +127,11 @@ public partial class FenetrePrincipale : Window
 
     private void LogoutMenu_Click(object sender, RoutedEventArgs e)
     {
+<<<<<<< HEAD
         var loginWindow = new MainWindow();
+=======
+        MainWindow loginWindow = new MainWindow();
+>>>>>>> origin/dev
         loginWindow.Show();
         Close();
     }

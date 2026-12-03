@@ -1,0 +1,65 @@
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.Data.SqlClient;
+using Mousquetaire.Data;
+using Mousquetaire.Models;
+
+namespace Mousquetaire;
+
+public partial class DetailCommandePage : Page
+{
+    private readonly int idCommande;
+    private readonly int? idZone;
+
+    public DetailCommandePage(int idCommande, int? idZone)
+    {
+        InitializeComponent();
+        this.idCommande = idCommande;
+        this.idZone = idZone;
+        TitreText.Text = $"Commande CMD-{idCommande:D4}";
+        Loaded += DetailCommandePage_Loaded;
+    }
+
+    private async void DetailCommandePage_Loaded(object sender, RoutedEventArgs e)
+    {
+        StatusText.Text = "Chargement des produits...";
+
+        try
+        {
+            IReadOnlyList<LigneCommandeDetail> lignes = await StoredProcedureExecutor.QueryListAsync(
+                "dbo.ListerLignesCommande",
+                reader => new LigneCommandeDetail
+                {
+                    IdProduit = reader.GetInt32(reader.GetOrdinal("idProduit")),
+                    Produit = reader.GetString(reader.GetOrdinal("produit")),
+                    Quantite = reader.GetInt32(reader.GetOrdinal("quantite")),
+                    QuantitePreparee = reader.GetInt32(reader.GetOrdinal("quantitePreparee"))
+                },
+                new SqlParameter("@idCommande", System.Data.SqlDbType.Int)
+                {
+                    Value = idCommande
+                },
+                new SqlParameter("@idZone", System.Data.SqlDbType.Int)
+                {
+                    Value = idZone.HasValue ? idZone.Value : DBNull.Value
+                });
+
+            ProduitsListView.ItemsSource = lignes;
+            StatusText.Text = lignes.Count == 0
+                ? "Aucun produit à préparer dans cette zone."
+                : $"{lignes.Count} produit(s) à préparer.";
+        }
+        catch (SqlException ex)
+        {
+            StatusText.Text = $"Erreur SQL {ex.Number} : {ex.Message}";
+        }
+    }
+
+    private void Retour_Click(object sender, RoutedEventArgs e)
+    {
+        if (NavigationService?.CanGoBack == true)
+        {
+            NavigationService.GoBack();
+        }
+    }
+}
