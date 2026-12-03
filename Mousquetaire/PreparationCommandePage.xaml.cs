@@ -41,6 +41,12 @@ public partial class PreparationCommandePage : Page
                 {
                     IdProduit = reader.GetInt32(reader.GetOrdinal("idProduit")),
                     Produit = reader.GetString(reader.GetOrdinal("produit")),
+                    QuantiteProduit = reader.IsDBNull(reader.GetOrdinal("quantiteProduit"))
+                        ? null
+                        : reader.GetDecimal(reader.GetOrdinal("quantiteProduit")),
+                    UniteProduit = reader.IsDBNull(reader.GetOrdinal("uniteProduit"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("uniteProduit")),
                     Magasin = reader.GetString(reader.GetOrdinal("magasin")),
                     Zone = reader.GetString(reader.GetOrdinal("zone")),
                     Quantite = reader.GetInt32(reader.GetOrdinal("quantite")),
@@ -64,6 +70,12 @@ public partial class PreparationCommandePage : Page
                 {
                     IdPalette = reader.GetInt32(reader.GetOrdinal("idPalette")),
                     Produit = reader.GetString(reader.GetOrdinal("produit")),
+                    QuantiteProduit = reader.IsDBNull(reader.GetOrdinal("quantiteProduit"))
+                        ? null
+                        : reader.GetDecimal(reader.GetOrdinal("quantiteProduit")),
+                    UniteProduit = reader.IsDBNull(reader.GetOrdinal("uniteProduit"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("uniteProduit")),
                     Quantite = reader.GetInt32(reader.GetOrdinal("quantite")),
                     Emplacement = reader.GetString(reader.GetOrdinal("emplacement")),
                     Etage = reader.GetInt32(reader.GetOrdinal("etage"))

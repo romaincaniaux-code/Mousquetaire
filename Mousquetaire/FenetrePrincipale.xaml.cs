@@ -18,6 +18,7 @@ public partial class FenetrePrincipale : Window
         this.utilisateur = utilisateur;
         UserStatusText.Text = $"Connecté : {utilisateur.Prenom} {utilisateur.Nom}";
         ConfigurerMenu();
+        AfficherTableauDeBord();
     }
 
     private void ConfigurerMenu()
@@ -50,6 +51,25 @@ public partial class FenetrePrincipale : Window
         ContentFrame.Navigate(new CommandesPage(estResponsable: true));
     }
 
+    private void AfficherTableauDeBord()
+    {
+        ContentFrame.Navigate(new CommandesPage(estResponsable: true, estTableauDeBord: true));
+    }
+
+    private void AfficherCommandes()
+    {
+        if (utilisateur.IdRole == PreparateurRoleId)
+        {
+            ContentFrame.Navigate(new CommandesPage(
+                utilisateur.IdZone,
+                idPreparateur: utilisateur.IdUtilisateur,
+                estPreparateur: true));
+            return;
+        }
+
+        ContentFrame.Navigate(new CommandesPage(estResponsable: utilisateur.IdRole == ResponsableRoleId));
+    }
+
     private void MesCommandes_Click(object sender, RoutedEventArgs e)
     {
         ContentFrame.Navigate(new CommandesPage(
@@ -60,9 +80,12 @@ public partial class FenetrePrincipale : Window
 
     private void AccueilMenu_Click(object sender, RoutedEventArgs e)
     {
-        ContentFrame.Content = null;
+        AfficherTableauDeBord();
     }
-
+    private void ListeDemandes_Click(object sender, RoutedEventArgs e)
+    {
+        ContentFrame.Navigate(new DemandesPage());
+    }
     private void ImporterCommandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void CommandesImportees_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void RepartitionCommandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
@@ -71,14 +94,14 @@ public partial class FenetrePrincipale : Window
     private void RolesEtZones_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void DemanderPalette_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void PalettesDisponibles_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void ListeDemandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
+    
     private void DetailsDemande_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void ConfirmerDeplacement_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
     private void EtatRacks_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
 
     private void LogoutMenu_Click(object sender, RoutedEventArgs e)
     {
-        MainWindow loginWindow = new MainWindow();
+        LoginPage loginWindow = new LoginPage();
         loginWindow.Show();
         Close();
     }

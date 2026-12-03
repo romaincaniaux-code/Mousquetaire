@@ -2,8 +2,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Media;
-using System.Windows.Threading;
 using Microsoft.Data.SqlClient;
 using Mousquetaire.Data;
 using Mousquetaire.Models;
@@ -14,6 +12,7 @@ public partial class CommandesPage : Page
 {
     private readonly int? idZone;
     private readonly int? idPreparateur;
+    private readonly bool estTableauDeBord;
     private ICollectionView? commandesView;
     private GridViewColumn? colonneTriee;
     private string? enteteColonneTriee;
@@ -23,20 +22,43 @@ public partial class CommandesPage : Page
         int? idZone = null,
         bool estResponsable = false,
         bool estPreparateur = false,
-        int? idPreparateur = null)
+        int? idPreparateur = null,
+        bool estTableauDeBord = false)
     {
         InitializeComponent();
         this.idZone = idZone;
         this.idPreparateur = idPreparateur;
+        this.estTableauDeBord = estTableauDeBord;
 
-        if (!estResponsable)
+        // Création du titre de la page en fonction de la commande avec ternaires
+        PageTitleText.Text = estTableauDeBord
+            ? "Accueil"
+            : estPreparateur
+                ? "Mes commandes"
+                : estResponsable
+                    ? "Suivi des commandes"
+                    : "Commandes";
+
+        PageDescriptionText.Text = estTableauDeBord
+            ? "Vue globale en lecture seule des commandes et de leur avancement, toutes zones confondues."
+            : estPreparateur
+                ? "Commandes affectées à votre zone de préparation."
+                : "Suivi des commandes, de leur zone de préparation et de leur avancement.";
+
+        if (!estResponsable && !estTableauDeBord)
         {
             CommandesGridView.Columns.Remove(StatutGlobalColumn);
         }
 
-        if (!estPreparateur)
+        if (!estPreparateur || estTableauDeBord)
         {
             CommandesGridView.Columns.Remove(ActionColumn);
+        }
+
+        if (estPreparateur && !estTableauDeBord)
+        {
+            StatsCardsPanel.Visibility = Visibility.Collapsed;
+            ZonesPanel.Visibility = Visibility.Collapsed;
         }
 
         Loaded += CommandesPage_Loaded;
@@ -69,6 +91,12 @@ public partial class CommandesPage : Page
                         Zone = reader.GetString(reader.GetOrdinal("zone")),
                         Avancement = $"{avancement:0}% ({quantitePreparee}/{quantite})",
                         AvancementPourcentage = avancement,
+                        QuantiteDemandee = quantite,
+                        QuantitePreparee = quantitePreparee,
+                        NbProblemes = reader.GetInt32(reader.GetOrdinal("nbProblemes")),
+                        DateFinPreparation = reader.IsDBNull(reader.GetOrdinal("dateFin"))
+                            ? null
+                            : reader.GetDateTime(reader.GetOrdinal("dateFin")),
                         StatutZone = statutPreparation,
                         StatutGlobal = statutCommande,
                         Magasin = reader.GetString(reader.GetOrdinal("magasin"))
@@ -88,7 +116,10 @@ public partial class CommandesPage : Page
                 });
 
             commandesView = CollectionViewSource.GetDefaultView(commandes);
-            commandesView.Filter = FiltrerCommande;
+            if (!estTableauDeBord)
+            {
+                commandesView.Filter = FiltrerCommande;
+            }
             CommandesListView.ItemsSource = commandesView;
             List<string> zones = commandes
                 .Select(commande => commande.Zone)
@@ -114,11 +145,12 @@ public partial class CommandesPage : Page
         }
     }
 
+    // Système de trie
     private void CommandeHeader_Click(object sender, RoutedEventArgs e)
     {
-        if (e.OriginalSource is not GridViewColumnHeader header
-            || header.Column is not GridViewColumn colonne
-            || commandesView is null)
+        if (estTableauDeBord
+            || commandesView is null
+            || e.OriginalSource is not GridViewColumnHeader { Column: GridViewColumn colonne })
         {
             return;
         }
@@ -207,63 +239,47 @@ public partial class CommandesPage : Page
 
     private void ActualiserNombreCommandes()
     {
-        int nombreCommandes = CommandesListView.Items.Count;
-        StatusText.Text = nombreCommandes == 0
+        List<CommandeSuivi> commandesAffichees = CommandesListView.Items
+            .Cast<CommandeSuivi>()
+            .ToList();
+        StatusText.Text = commandesAffichees.Count == 0
             ? "Aucune commande ne correspond aux filtres."
-            : $"{nombreCommandes} commande(s) affichée(s).";
-    }
+            : $"{commandesAffichees.Count} préparation(s) affichée(s).";
 
-    private void CommandesListView_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        Dispatcher.BeginInvoke(new Action(AjusterLargeurColonnes), DispatcherPriority.Loaded);
-    }
+        CommandesEnCoursText.Text = commandesAffichees
+            .Where(commande => commande.StatutGlobal == "En cours")
+            .Select(commande => commande.IdCommande)
+            .Distinct()
+            .Count()
+            .ToString();
+        TermineesAujourdhuiText.Text = commandesAffichees
+            .Where(commande => commande.StatutZone == "Terminée" && commande.DateFinPreparation?.Date == DateTime.Today)
+            .Select(commande => (commande.IdCommande, commande.Zone))
+            .Distinct()
+            .Count()
+            .ToString();
+        ProblemesText.Text = commandesAffichees.Sum(commande => commande.NbProblemes).ToString();
+        UnitesRestantesText.Text = commandesAffichees
+            .Sum(commande => Math.Max(0, commande.QuantiteDemandee - commande.QuantitePreparee))
+            .ToString("N0");
 
-    private void AjusterLargeurColonnes()
-    {
-        if (CommandesListView.View is not GridView gridView || gridView.Columns.Count < 5)
-        {
-            return;
-        }
-
-        ScrollViewer? scrollViewer = TrouverScrollViewer(CommandesListView);
-        double largeurDisponible = scrollViewer?.ViewportWidth ?? CommandesListView.ActualWidth;
-        if (largeurDisponible <= 0)
-        {
-            return;
-        }
-
-        double largeurFixe = 0;
-        for (int index = 0; index < gridView.Columns.Count; index++)
-        {
-            if (index != 1 && index != 3)
+        ZonesItemsControl.ItemsSource = commandesAffichees
+            .GroupBy(commande => commande.Zone)
+            .OrderBy(groupe => groupe.Key)
+            .Select(groupe =>
             {
-                largeurFixe += gridView.Columns[index].ActualWidth;
-            }
-        }
-
-        double largeurFlexible = Math.Max(130, (largeurDisponible - largeurFixe) / 2);
-        gridView.Columns[1].Width = largeurFlexible;
-        gridView.Columns[3].Width = largeurFlexible;
-    }
-
-    private static ScrollViewer? TrouverScrollViewer(DependencyObject parent)
-    {
-        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
-        {
-            DependencyObject enfant = VisualTreeHelper.GetChild(parent, index);
-            if (enfant is ScrollViewer scrollViewer)
-            {
-                return scrollViewer;
-            }
-
-            ScrollViewer? resultat = TrouverScrollViewer(enfant);
-            if (resultat is not null)
-            {
-                return resultat;
-            }
-        }
-
-        return null;
+                int total = groupe.Sum(commande => commande.QuantiteDemandee);
+                int preparee = groupe.Sum(commande => commande.QuantitePreparee);
+                double avancement = total == 0 ? 0 : Math.Round((double)preparee / total * 100);
+                return new ZonePreparationResume
+                {
+                    Zone = groupe.Key,
+                    AvancementPourcentage = avancement,
+                    AvancementTexte = $"{avancement:0}%",
+                    ResumeQuantites = $"{preparee:N0} / {total:N0} unités préparées · {groupe.Count()} préparation(s)"
+                };
+            })
+            .ToList();
     }
 
     private void OuvrirCommande_Click(object sender, RoutedEventArgs e)
@@ -287,4 +303,15 @@ public partial class CommandesPage : Page
             var valeur => valeur
         };
     }
+}
+
+public sealed class ZonePreparationResume
+{
+    public string Zone { get; init; } = string.Empty;
+
+    public double AvancementPourcentage { get; init; }
+
+    public string AvancementTexte { get; init; } = string.Empty;
+
+    public string ResumeQuantites { get; init; } = string.Empty;
 }

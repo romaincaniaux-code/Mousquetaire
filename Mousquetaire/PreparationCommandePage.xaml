@@ -9,13 +9,13 @@
             <Setter Property="Padding" Value="14,7" />
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="#D7DEE8" />
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
             <Setter Property="Foreground" Value="#1F2937" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style x:Key="PanelStyle" TargetType="Border">
             <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="#E1E5EA" />
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Padding" Value="12" />
@@ -27,33 +27,33 @@
             <Setter Property="Margin" Value="0,0,0,10" />
         </Style>
         <Style x:Key="TableHeaderStyle" TargetType="GridViewColumnHeader">
-            <Setter Property="Background" Value="#F5F7FA" />
-            <Setter Property="Foreground" Value="#526174" />
+            <Setter Property="Background" Value="#E5E7EB" />
+            <Setter Property="Foreground" Value="#1F2937" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Padding" Value="8,0" />
             <Setter Property="Height" Value="34" />
-            <Setter Property="BorderBrush" Value="#E5EAF0" />
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
         </Style>
         <Style x:Key="TableRowStyle" TargetType="ListViewItem">
             <Setter Property="MinHeight" Value="34" />
             <Setter Property="Padding" Value="7,2" />
-            <Setter Property="Foreground" Value="#344256" />
-            <Setter Property="BorderBrush" Value="#EEF1F5" />
+            <Setter Property="Foreground" Value="#1F2937" />
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
             <Style.Triggers>
                 <Trigger Property="ItemsControl.AlternationIndex" Value="1">
                     <Setter Property="Background" Value="#FAFBFC" />
                 </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#F0F6FF" />
+                    <Setter Property="Background" Value="#FEF3C7" />
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="TableListStyle" TargetType="ListView">
             <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="#E1E5EA" />
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="12" />
@@ -82,30 +82,30 @@
                 Margin="0,4,0,16"
                 Padding="18,14"
                 Background="White"
-                BorderBrush="#E1E7EF"
+                BorderBrush="#E5E7EB"
                 BorderThickness="1"
                 CornerRadius="8">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left">
                     <TextBlock FontSize="11"
                                FontWeight="SemiBold"
-                               Foreground="#7B8797"
+                               Foreground="#6B7280"
                                Text="PREPARATION DE COMMANDE" />
                     <TextBlock x:Name="TitreText"
                                Margin="0,4,0,0"
                                FontSize="20"
                                FontWeight="SemiBold"
-                               Foreground="#1F2D3D" />
+                               Foreground="#1F2937" />
                 </StackPanel>
                 <Border DockPanel.Dock="Right"
                         Padding="11,6"
                         VerticalAlignment="Center"
-                        Background="#EAF2FF"
+                        Background="#DBEAFE"
                         CornerRadius="14">
                     <TextBlock x:Name="StatutPreparationText"
                                FontSize="12"
                                FontWeight="SemiBold"
-                               Foreground="#2457A6"
+                               Foreground="#2563EB"
                                Text="Chargement..." />
                 </Border>
             </DockPanel>
@@ -152,6 +152,7 @@
                                 </GridViewColumn>
                                 <GridViewColumn Width="45" Header="Clé" DisplayMemberBinding="{Binding IdProduit}" />
                                 <GridViewColumn Width="180" Header="Produit" DisplayMemberBinding="{Binding Produit}" />
+                                <GridViewColumn Width="80" Header="Conditionnement" DisplayMemberBinding="{Binding Conditionnement}" />
                                 <GridViewColumn Width="55" Header="Qté" DisplayMemberBinding="{Binding Quantite}" />
                                 <GridViewColumn Width="60" Header="Picking" DisplayMemberBinding="{Binding QuantitePicking}" />
                                 <GridViewColumn Width="105" Header="Emplacement" DisplayMemberBinding="{Binding Emplacement}" />
@@ -194,7 +195,7 @@
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0"
                                    Style="{StaticResource PanelTitleStyle}"
-                                   Foreground="#167A68" Text="Stock en picking (niveau 0)" />
+                                   Foreground="#16A34A" Text="Stock en picking (niveau 0)" />
                         <ListView x:Name="PalettesPickingListView"
                                   Grid.Row="1"
                                   SizeChanged="Tableau_SizeChanged"
@@ -203,6 +204,7 @@
                                 <GridView ColumnHeaderContainerStyle="{StaticResource TableHeaderStyle}">
                                     <GridViewColumn Width="65" Header="Palette" DisplayMemberBinding="{Binding NumeroPalette}" />
                                     <GridViewColumn Width="115" Header="Produit" DisplayMemberBinding="{Binding Produit}" />
+                                    <GridViewColumn Width="75" Header="Format" DisplayMemberBinding="{Binding Conditionnement}" />
                                     <GridViewColumn Width="45" Header="Qté" DisplayMemberBinding="{Binding Quantite}" />
                                     <GridViewColumn Width="90" Header="Emplacement" DisplayMemberBinding="{Binding Emplacement}" />
                                     <GridViewColumn Width="65" Header="État" DisplayMemberBinding="{Binding Etat}" />
@@ -219,7 +221,7 @@
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0"
                                    Style="{StaticResource PanelTitleStyle}"
-                                   Foreground="#A66B14" Text="Stock de réserve (étages)" />
+                                   Foreground="#D97706" Text="Stock de réserve (étages)" />
                         <ListView x:Name="PalettesEtagesListView"
                                   Grid.Row="1"
                                   SizeChanged="Tableau_SizeChanged"
@@ -228,6 +230,7 @@
                                 <GridView ColumnHeaderContainerStyle="{StaticResource TableHeaderStyle}">
                                     <GridViewColumn Width="65" Header="Palette" DisplayMemberBinding="{Binding NumeroPalette}" />
                                     <GridViewColumn Width="115" Header="Produit" DisplayMemberBinding="{Binding Produit}" />
+                                    <GridViewColumn Width="75" Header="Format" DisplayMemberBinding="{Binding Conditionnement}" />
                                     <GridViewColumn Width="45" Header="Qté" DisplayMemberBinding="{Binding Quantite}" />
                                     <GridViewColumn Width="110" Header="Emplacement / étage" DisplayMemberBinding="{Binding EmplacementAvecEtage}" />
                                     <GridViewColumn Width="65" Header="État" DisplayMemberBinding="{Binding Etat}" />
@@ -252,12 +255,12 @@
                                Text="Statut actuel" />
                     <Border Padding="7,4"
                             HorizontalAlignment="Left"
-                            Background="#E8F0FF"
+                            Background="#DBEAFE"
                             CornerRadius="10">
                         <TextBlock x:Name="StatutBadgeText"
                                    FontSize="11"
                                    FontWeight="SemiBold"
-                                   Foreground="#1D4ED8"
+                                   Foreground="#2563EB"
                                    Text="Chargement..." />
                     </Border>
                     <TextBlock x:Name="StatusText"

@@ -25,30 +25,33 @@ BEGIN
 		   pr.dateFin,
 		   z.idZone,
 		   z.libelle AS zone,
-		   t.nbLignes,
-		   t.quantite,
-		   t.quantitePreparee,
-		   t.nbProblemes
+		   COUNT(*) AS nbLignes,
+		   SUM(l.quantite) AS quantite,
+		   SUM(l.quantitePreparee) AS quantitePreparee,
+		   SUM(CASE WHEN l.statut IN (N'Manquante', N'Endommagee') THEN 1 ELSE 0 END) AS nbProblemes
 	FROM dbo.Commande AS c
 	INNER JOIN dbo.Magasin AS m ON m.idMagasin = c.idMagasin
 	INNER JOIN dbo.Preparation AS pr ON pr.idCommande = c.idCommande
 	INNER JOIN dbo.Zone AS z ON z.idZone = pr.idZone
-	INNER JOIN
-	(
-		SELECT l.idCommande,
-			   p.idZone,
-			   COUNT(*) AS nbLignes,
-			   SUM(l.quantite) AS quantite,
-			   SUM(l.quantitePreparee) AS quantitePreparee,
-			   SUM(CASE WHEN l.statut IN (N'Manquante', N'Endommagee') THEN 1 ELSE 0 END) AS nbProblemes
-		FROM dbo.LigneCommande AS l
-		INNER JOIN dbo.Produit AS p ON p.idProduit = l.idProduit
-		GROUP BY l.idCommande, p.idZone
-	) AS t ON t.idCommande = c.idCommande
-		 AND t.idZone = pr.idZone
+	INNER JOIN dbo.LigneCommande AS l ON l.idCommande = c.idCommande
+	INNER JOIN dbo.Produit AS p
+		ON p.idProduit = l.idProduit
+	   AND p.idZone = pr.idZone
 	WHERE (@statut IS NULL OR c.statut = @statut)
 	  AND (@idMagasin IS NULL OR c.idMagasin = @idMagasin)
 	  AND (@idZone IS NULL OR pr.idZone = @idZone)
+	GROUP BY c.idCommande,
+			 c.dateImport,
+			 c.statut,
+			 m.idMagasin,
+			 m.libelle,
+			 m.adresse,
+			 pr.idPreparation,
+			 pr.statut,
+			 pr.dateDebut,
+			 pr.dateFin,
+			 z.idZone,
+			 z.libelle
 	ORDER BY c.dateImport DESC, c.idCommande, z.libelle;
 END;
 GO

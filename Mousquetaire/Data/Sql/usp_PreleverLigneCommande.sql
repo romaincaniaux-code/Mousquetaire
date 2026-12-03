@@ -80,9 +80,12 @@ BEGIN
 			RETURN;
 		END;
 
-		DECLARE palettesCursor CURSOR LOCAL FAST_FORWARD FOR
-			SELECT pa.idPalette,
-				   pa.quantite
+		WHILE @quantiteRestante > 0
+		BEGIN
+			SET @idPalette = NULL;
+
+			SELECT TOP 1 @idPalette = pa.idPalette,
+						 @quantitePalette = pa.quantite
 			FROM dbo.Palette AS pa WITH (UPDLOCK, HOLDLOCK)
 			INNER JOIN dbo.Emplacement AS e WITH (UPDLOCK, HOLDLOCK)
 				ON e.idEmplacement = pa.idEmplacement
@@ -92,11 +95,11 @@ BEGIN
 			  AND pa.quantite > 0
 			ORDER BY pa.idPalette;
 
-		OPEN palettesCursor;
-		FETCH NEXT FROM palettesCursor INTO @idPalette, @quantitePalette;
+			IF @idPalette IS NULL
+			BEGIN
+				BREAK;
+			END;
 
-		WHILE @quantiteRestante > 0 AND @@FETCH_STATUS = 0
-		BEGIN
 			SET @quantiteAUtiliser = CASE
 				WHEN @quantitePalette >= @quantiteRestante THEN @quantiteRestante
 				ELSE @quantitePalette
@@ -107,11 +110,7 @@ BEGIN
 			WHERE idPalette = @idPalette;
 
 			SET @quantiteRestante = @quantiteRestante - @quantiteAUtiliser;
-			FETCH NEXT FROM palettesCursor INTO @idPalette, @quantitePalette;
 		END;
-
-		CLOSE palettesCursor;
-		DEALLOCATE palettesCursor;
 
 		IF @quantiteRestante > 0
 		BEGIN
@@ -136,16 +135,6 @@ BEGIN
 			   CAST(N'Produit prélevé : stock mis à jour et préparation enregistrée.' AS NVARCHAR(200)) AS message;
 	END TRY
 	BEGIN CATCH
-		IF CURSOR_STATUS('local', 'palettesCursor') >= 0
-		BEGIN
-			CLOSE palettesCursor;
-		END;
-
-		IF CURSOR_STATUS('local', 'palettesCursor') > -3
-		BEGIN
-			DEALLOCATE palettesCursor;
-		END;
-
 		IF XACT_STATE() <> 0
 		BEGIN
 			ROLLBACK TRANSACTION;

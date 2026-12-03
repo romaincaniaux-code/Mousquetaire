@@ -5,9 +5,9 @@ using Mousquetaire.Models;
 
 namespace Mousquetaire
 {
-    public partial class MainWindow : Window
+    public partial class LoginPage : Window
     {
-        public MainWindow()
+        public LoginPage()
         {
             InitializeComponent();
         }

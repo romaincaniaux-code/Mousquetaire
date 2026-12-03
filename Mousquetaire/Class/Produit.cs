@@ -9,6 +9,10 @@ public partial class Produit
 
     public string Libelle { get; set; } = null!;
 
+    public decimal? Quantite { get; set; }
+
+    public string? Unite { get; set; }
+
     public int IdZone { get; set; }
 
     public virtual ICollection<DemandePalette> DemandePalettes { get; set; } = new List<DemandePalette>();

@@ -34,6 +34,11 @@ BEGIN
 		WHEN az.quantiteTotale IS NULL OR az.quantitePreparee = 0 THEN N'AAssigner'
 		WHEN az.quantitePreparee >= az.quantiteTotale THEN N'Terminee'
 		ELSE N'EnCours'
+	END,
+	pr.dateFin = CASE
+		WHEN az.quantiteTotale IS NOT NULL AND az.quantitePreparee >= az.quantiteTotale
+			THEN COALESCE(pr.dateFin, SYSDATETIME())
+		ELSE NULL
 	END
 	FROM dbo.Preparation AS pr
 	INNER JOIN CommandesModifiees AS cm ON cm.idCommande = pr.idCommande
@@ -44,7 +49,12 @@ BEGIN
 		WHEN az.quantiteTotale IS NULL OR az.quantitePreparee = 0 THEN N'AAssigner'
 		WHEN az.quantitePreparee >= az.quantiteTotale THEN N'Terminee'
 		ELSE N'EnCours'
-	END;
+	END
+	OR (az.quantiteTotale IS NOT NULL
+		AND az.quantitePreparee >= az.quantiteTotale
+		AND pr.dateFin IS NULL)
+	OR ((az.quantiteTotale IS NULL OR az.quantitePreparee < az.quantiteTotale)
+		AND pr.dateFin IS NOT NULL);
 
 	;WITH CommandesModifiees AS
 	(

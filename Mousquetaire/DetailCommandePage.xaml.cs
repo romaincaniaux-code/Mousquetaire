@@ -26,12 +26,21 @@ public partial class DetailCommandePage : Page
 
         try
         {
+            // IReadOnlyList -> Collection Read Only
+            // Await -> Asynchrone pour éviter de bloqué
+            // l'application lors de l'exec de la ProcStockée
             IReadOnlyList<LigneCommandeDetail> lignes = await StoredProcedureExecutor.QueryListAsync(
                 "dbo.ListerLignesCommande",
                 reader => new LigneCommandeDetail
                 {
                     IdProduit = reader.GetInt32(reader.GetOrdinal("idProduit")),
                     Produit = reader.GetString(reader.GetOrdinal("produit")),
+                    QuantiteProduit = reader.IsDBNull(reader.GetOrdinal("quantiteProduit"))
+                        ? null
+                        : reader.GetDecimal(reader.GetOrdinal("quantiteProduit")),
+                    UniteProduit = reader.IsDBNull(reader.GetOrdinal("uniteProduit"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("uniteProduit")),
                     Quantite = reader.GetInt32(reader.GetOrdinal("quantite")),
                     QuantitePreparee = reader.GetInt32(reader.GetOrdinal("quantitePreparee"))
                 },

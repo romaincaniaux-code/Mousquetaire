@@ -14,6 +14,8 @@ BEGIN
 
 	SELECT pa.idPalette,
 		   p.libelle AS produit,
+		   p.quantite AS quantiteProduit,
+		   p.unite AS uniteProduit,
 		   pa.quantite,
 		   e.code AS emplacement,
 		   e.etage
@@ -25,11 +27,10 @@ BEGIN
 	  (
 		  SELECT 1
 		  FROM dbo.LigneCommande AS l
-		  INNER JOIN dbo.Produit AS pc ON pc.idProduit = l.idProduit
 		  WHERE l.idCommande = @idCommande
-			AND pc.idProduit = pa.idProduit
-			AND pc.idZone = e.idZone
+			AND l.idProduit = pa.idProduit
 	  )
+	  AND p.idZone = e.idZone
 	ORDER BY e.etage, p.libelle, e.code;
 END;
 GO

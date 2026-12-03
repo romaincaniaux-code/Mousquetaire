@@ -6,6 +6,16 @@ public sealed class LigneCommandeDetail
 
     public string Produit { get; init; } = string.Empty;
 
+    public decimal? QuantiteProduit { get; init; }
+
+    public string UniteProduit { get; init; } = string.Empty;
+
+    public string Conditionnement => !QuantiteProduit.HasValue
+        ? string.Empty
+        : UniteProduit == "x"
+            ? $"x{QuantiteProduit.Value:0.###}"
+            : $"{QuantiteProduit.Value:0.###} {UniteProduit}".Trim();
+
     public string Magasin { get; init; } = string.Empty;
 
     public string Zone { get; init; } = string.Empty;
