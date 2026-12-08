@@ -1,7 +1,7 @@
-﻿using System.Windows;
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using Mousquetaire.Data;
 using Mousquetaire.Models;
+using System.Windows;
 
 namespace Mousquetaire
 {
@@ -65,6 +65,5 @@ namespace Mousquetaire
             StatusText.Text = message;
             StatusText.Visibility = Visibility.Visible;
         }
-
     }
 }

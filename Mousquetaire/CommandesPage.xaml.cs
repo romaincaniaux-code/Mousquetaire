@@ -1,12 +1,12 @@
+using Microsoft.Data.SqlClient;
+using Mousquetaire.Data;
+using Mousquetaire.Models;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Microsoft.Data.SqlClient;
-using Mousquetaire.Data;
-using Mousquetaire.Models;
 
 namespace Mousquetaire;
 
@@ -234,7 +234,7 @@ public partial class CommandesPage : Page
             "EnCours" => "En cours",
             "Importee" => "Importée",
             "Terminee" => "Terminée",
-            var valeur => valeur
+            _ => statut
         };
     }
 }

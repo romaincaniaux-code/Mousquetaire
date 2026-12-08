@@ -1,8 +1,8 @@
-using System.Windows;
-using System.Windows.Controls;
 using Microsoft.Data.SqlClient;
 using Mousquetaire.Data;
 using Mousquetaire.Models;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace Mousquetaire;
 

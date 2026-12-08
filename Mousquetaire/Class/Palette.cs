@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace Mousquetaire.Models;
 
 public partial class Palette
