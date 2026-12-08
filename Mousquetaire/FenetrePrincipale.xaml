@@ -25,7 +25,7 @@
             Background="White"
             DockPanel.Dock="Top"
             Foreground="#1F2937">
-            <MenuItem Click="AccueilMenu_Click" Header="Accueil" />
+            <MenuItem x:Name="AccueilMenu" Click="AccueilMenu_Click" Header="Accueil" />
             <MenuItem
                 x:Name="CaristeDemandesMenu"
                 Click="ListeDemandes_Click"

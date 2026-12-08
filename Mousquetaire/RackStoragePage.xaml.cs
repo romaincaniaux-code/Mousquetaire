@@ -12,17 +12,15 @@ namespace Mousquetaire;
 public partial class RackStoragePage : Page, INotifyPropertyChanged
 {
     private const string SearchPlaceholder = "Rechercher un produit...";
-    private readonly int idCariste;
     private List<RackSlot> allSlots = new();
     private RackSlot? selectedSlot;
     private string statusMessage = "Chargement des emplacements...";
     private bool isLoading;
     private bool isInitialized;
 
-    public RackStoragePage(int idCariste)
+    public RackStoragePage()
     {
         InitializeComponent();
-        this.idCariste = idCariste;
         DataContext = this;
     }
 

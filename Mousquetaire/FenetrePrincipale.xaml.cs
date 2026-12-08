@@ -11,8 +11,6 @@ public partial class FenetrePrincipale : Window
 
     private readonly Utilisateur utilisateur;
 
-    public int IdUtilisateurConnecte => utilisateur.IdUtilisateur;
-
     public FenetrePrincipale(Utilisateur utilisateur)
     {
         InitializeComponent();
@@ -22,7 +20,7 @@ public partial class FenetrePrincipale : Window
         ConfigurerMenu();
         if (utilisateur.IdRole == CaristeRoleId)
         {
-            ContentFrame.Navigate(new RackStoragePage(utilisateur.IdUtilisateur));
+            ContentFrame.Navigate(new RackStoragePage());
         }
         else
         {
@@ -32,6 +30,9 @@ public partial class FenetrePrincipale : Window
 
     private void ConfigurerMenu()
     {
+        AccueilMenu.Visibility = utilisateur.IdRole == CaristeRoleId
+            ? Visibility.Collapsed
+            : Visibility.Visible;
         ResponsableCommandesMenu.Visibility = utilisateur.IdRole == ResponsableRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -64,20 +65,6 @@ public partial class FenetrePrincipale : Window
         ContentFrame.Navigate(new CommandesPage(estResponsable: true, estTableauDeBord: true));
     }
 
-    private void AfficherCommandes()
-    {
-        if (utilisateur.IdRole == PreparateurRoleId)
-        {
-            ContentFrame.Navigate(new CommandesPage(
-                utilisateur.IdZone,
-                idPreparateur: utilisateur.IdUtilisateur,
-                estPreparateur: true));
-            return;
-        }
-
-        ContentFrame.Navigate(new CommandesPage(estResponsable: utilisateur.IdRole == ResponsableRoleId));
-    }
-
     private void MesCommandes_Click(object sender, RoutedEventArgs e)
     {
         ContentFrame.Navigate(new CommandesPage(
@@ -90,7 +77,7 @@ public partial class FenetrePrincipale : Window
     {
         if (utilisateur.IdRole == CaristeRoleId)
         {
-            ContentFrame.Navigate(new RackStoragePage(utilisateur.IdUtilisateur));
+            ContentFrame.Navigate(new RackStoragePage());
             return;
         }
 
@@ -99,7 +86,7 @@ public partial class FenetrePrincipale : Window
 
     private void StockageHauteur_Click(object sender, RoutedEventArgs e)
     {
-        ContentFrame.Navigate(new RackStoragePage(utilisateur.IdUtilisateur));
+        ContentFrame.Navigate(new RackStoragePage());
     }
 
     private void ListeDemandes_Click(object sender, RoutedEventArgs e)
