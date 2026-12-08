@@ -3,8 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using Microsoft.Data.SqlClient;
+using Mousquetaire.Class;
 using Mousquetaire.Data;
-using Mousquetaire.Models;
 
 namespace Mousquetaire;
 
@@ -252,12 +252,14 @@ public partial class CommandesPage : Page
             .Distinct()
             .Count()
             .ToString();
+
         TermineesAujourdhuiText.Text = commandesAffichees
             .Where(commande => commande.StatutZone == "Terminée" && commande.DateFinPreparation?.Date == DateTime.Today)
             .Select(commande => (commande.IdCommande, commande.Zone))
             .Distinct()
             .Count()
             .ToString();
+
         ProblemesText.Text = commandesAffichees.Sum(commande => commande.NbProblemes).ToString();
         UnitesRestantesText.Text = commandesAffichees
             .Sum(commande => Math.Max(0, commande.QuantiteDemandee - commande.QuantitePreparee))
@@ -276,7 +278,7 @@ public partial class CommandesPage : Page
                     Zone = groupe.Key,
                     AvancementPourcentage = avancement,
                     AvancementTexte = $"{avancement:0}%",
-                    ResumeQuantites = $"{preparee:N0} / {total:N0} unités préparées · {groupe.Count()} préparation(s)"
+                    ResumeQuantites = $"{preparee:0} / {total:N0} unités préparées · {groupe.Count()} préparation(s)"
                 };
             })
             .ToList();

@@ -1,21 +1,31 @@
-﻿<Page x:Class="Mousquetaire.DemandesPage"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      mc:Ignorable="d"
-      d:DesignHeight="600" d:DesignWidth="1000"
-      Title="Demandes de palettes">
-    <Grid Background="#F3F4F6" Margin="14">
+﻿<Page
+    x:Class="Mousquetaire.DemandesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="Demandes de palettes"
+    Loaded="DemandesPage_Loaded"
+    d:DesignHeight="600"
+    d:DesignWidth="1000"
+    mc:Ignorable="d">
+    <Grid Margin="14" Background="#F3F4F6">
         <Grid.RowDefinitions>
             <RowDefinition Height="36" />
             <RowDefinition Height="12" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#E30613" CornerRadius="6,6,0,0" Padding="12,0">
-            <TextBlock Text="Demandes de palettes à replacer en zone de picking"
-                       Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <Border
+            Grid.Row="0"
+            Padding="12,0"
+            Background="#E30613"
+            CornerRadius="6,6,0,0">
+            <TextBlock
+                VerticalAlignment="Center"
+                FontWeight="SemiBold"
+                Foreground="White"
+                Text="Demandes de palettes à replacer en zone de picking" />
         </Border>
 
         <Grid Grid.Row="2">
@@ -25,34 +35,52 @@
                 <ColumnDefinition Width="1*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="White" BorderBrush="#E5E7EB"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
+            <Border
+                Grid.Column="0"
+                Padding="16"
+                Background="White"
+                BorderBrush="#E5E7EB"
+                BorderThickness="1"
+                CornerRadius="8">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="12" />
                         <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Liste des demandes" FontSize="16" FontWeight="SemiBold"
-                               Foreground="#1F2937" />
+                    <TextBlock
+                        Grid.Row="0"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="#1F2937"
+                        Text="Liste des demandes" />
 
-                    <ListView Grid.Row="2" Background="White" BorderBrush="#E5E7EB"
-                              BorderThickness="1" Padding="0">
+                    <ListView
+                        x:Name="DemandesListView"
+                        Grid.Row="2"
+                        Padding="0"
+                        Background="White"
+                        BorderBrush="#E5E7EB"
+                        BorderThickness="1"
+                        SelectionChanged="DemandesListView_SelectionChanged">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Width="90" Header="N° demande" />
-                                <GridViewColumn Width="75" Header="Heure" />
-                                <GridViewColumn Width="120" Header="Préparateur" />
-                                <GridViewColumn Width="120" Header="Produit" />
-                                <GridViewColumn Width="75" Header="Zone" />
-                                <GridViewColumn Width="95" Header="Statut" />
+                                <GridViewColumn Width="100" Header="N° demande" DisplayMemberBinding="{Binding NumeroDemande}" />
+                                <GridViewColumn Width="90" Header="Heure" DisplayMemberBinding="{Binding DateDemande, StringFormat={}{0:HH:mm}}" />
+                                <GridViewColumn Width="130" Header="Préparateur" DisplayMemberBinding="{Binding Preparateur}" />
+                                <GridViewColumn Width="130" Header="Produit" DisplayMemberBinding="{Binding Produit}" />
+                                <GridViewColumn Width="90" Header="Zone" DisplayMemberBinding="{Binding Zone}" />
+                                <GridViewColumn Width="100" Header="Statut" DisplayMemberBinding="{Binding StatutAffichage}" />
                             </GridView>
                         </ListView.View>
-                        <TextBlock Text="Aucune demande à afficher."
-                                   Foreground="#6B7280" HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" Margin="12" />
                     </ListView>
+                    <TextBlock
+                        x:Name="StatusText"
+                        Grid.Row="3"
+                        Margin="0,8,0,0"
+                        Foreground="#6B7280" />
                 </Grid>
             </Border>
 
@@ -61,36 +89,137 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="12" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="12" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Background="White" BorderBrush="#E5E7EB"
-                        BorderThickness="1" CornerRadius="8" Padding="16">
+                <Border
+                    Grid.Row="0"
+                    Padding="16"
+                    Background="White"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1"
+                    CornerRadius="8">
                     <StackPanel>
-                        <TextBlock Text="Détails de la demande" FontSize="16"
-                                   FontWeight="SemiBold" Foreground="#1F2937" />
-                        <TextBlock Text="Sélectionnez une demande pour afficher ses détails."
-                                   Margin="0,14,0,0" Foreground="#6B7280"
-                                   TextWrapping="Wrap" />
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="#1F2937"
+                            Text="Détails de la demande" />
+                        <TextBlock
+                            x:Name="DetailsPlaceholder"
+                            Margin="0,14,0,0"
+                            Foreground="#6B7280"
+                            Text="Sélectionnez une demande pour afficher ses détails."
+                            TextWrapping="Wrap" />
+                        <StackPanel x:Name="DetailsFields" Margin="0,14,0,0" Visibility="Collapsed">
+                            <TextBlock x:Name="DetailsNumero" FontWeight="SemiBold" Foreground="#1F2937" />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="Heure" Foreground="#6B7280" Margin="0,0,16,8" />
+                                <TextBlock x:Name="DetailsHeure" Grid.Row="0" Grid.Column="1" Foreground="#1F2937" Margin="0,0,0,8" />
+                                <TextBlock Grid.Row="1" Text="Préparateur" Foreground="#6B7280" Margin="0,0,16,8" />
+                                <TextBlock x:Name="DetailsPreparateur" Grid.Row="1" Grid.Column="1" Foreground="#1F2937" Margin="0,0,0,8" />
+                                <TextBlock Grid.Row="2" Text="Produit" Foreground="#6B7280" Margin="0,0,16,8" />
+                                <TextBlock x:Name="DetailsProduit" Grid.Row="2" Grid.Column="1" Foreground="#1F2937" Margin="0,0,0,8" />
+                                <TextBlock Grid.Row="3" Text="Zone" Foreground="#6B7280" Margin="0,0,16,8" />
+                                <TextBlock x:Name="DetailsZone" Grid.Row="3" Grid.Column="1" Foreground="#1F2937" Margin="0,0,0,8" />
+                                <TextBlock Grid.Row="4" Text="Destination picking" Foreground="#6B7280" Margin="0,0,16,8" />
+                                <TextBlock x:Name="DetailsEmplacementPicking" Grid.Row="4" Grid.Column="1" Foreground="#1F2937" Margin="0,0,0,8" />
+                                <TextBlock Grid.Row="5" Text="Statut" Foreground="#6B7280" Margin="0,0,16,0" />
+                                <TextBlock x:Name="DetailsStatut" Grid.Row="5" Grid.Column="1" Foreground="#1F2937" />
+                            </Grid>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Row="2" Background="White" BorderBrush="#E5E7EB"
-                        BorderThickness="1" CornerRadius="8" Padding="16">
+                <Border
+                    Grid.Row="2"
+                    Padding="16"
+                    Background="White"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1"
+                    CornerRadius="8">
                     <StackPanel>
-                        <TextBlock Text="Confirmation du stockage" FontSize="16"
-                                   FontWeight="SemiBold" Foreground="#1F2937" />
-                        <CheckBox Content="Palette déplacée en zone de picking"
-                                  Margin="0,14,0,12" IsEnabled="False"
-                                  Foreground="#4B5563" />
-                        <Button Content="Confirmer le stockage" Height="38"
-                                Background="#16A34A" Foreground="White"
-                                FontWeight="SemiBold" BorderThickness="0"
-                                IsEnabled="False" />
-                        <Button Content="Signaler un problème" Height="38" Margin="0,10,0,0"
-                                Background="White" Foreground="#374151"
-                                BorderBrush="#D1D5DB" IsEnabled="False" />
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="#1F2937"
+                            Text="Confirmation du stockage" />
+                        <CheckBox
+                            x:Name="PaletteDeplaceeCheckBox"
+                            Margin="0,14,0,12"
+                            Content="Palette déplacée à l’emplacement indiqué"
+                            Foreground="#4B5563"
+                            IsEnabled="False"
+                            Checked="Confirmation_CheckChanged"
+                            Unchecked="Confirmation_CheckChanged" />
+                        <Button
+                            x:Name="ConfirmerStockageButton"
+                            Height="38"
+                            Background="#16A34A"
+                            BorderThickness="0"
+                            Content="Confirmer le stockage"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            IsEnabled="False"
+                            Click="ConfirmerStockage_Click" />
                     </StackPanel>
+                </Border>
+
+                <Border
+                    Grid.Row="4"
+                    Padding="16"
+                    Background="White"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="#1F2937"
+                            Text="Emplacements en hauteur" />
+                        <TextBlock
+                            x:Name="PalettesStatusText"
+                            Grid.Row="1"
+                            Margin="0,8,0,8"
+                            Foreground="#6B7280"
+                            Text="Sélectionnez une demande pour afficher les emplacements." />
+                        <ListView
+                            x:Name="PalettesEtagesListView"
+                            Grid.Row="2"
+                            Padding="0"
+                            Background="White"
+                            BorderBrush="#E5E7EB"
+                            BorderThickness="1"
+                            SelectionChanged="PalettesEtagesListView_SelectionChanged">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Width="90" Header="Palette" DisplayMemberBinding="{Binding NumeroPalette}" />
+                                    <GridViewColumn Width="120" Header="Emplacement" DisplayMemberBinding="{Binding Emplacement}" />
+                                    <GridViewColumn Width="60" Header="Étage" DisplayMemberBinding="{Binding Etage}" />
+                                    <GridViewColumn Width="70" Header="Quantité" DisplayMemberBinding="{Binding Quantite}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </Grid>
                 </Border>
             </Grid>
         </Grid>

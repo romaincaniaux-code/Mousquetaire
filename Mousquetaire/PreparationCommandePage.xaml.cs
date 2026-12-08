@@ -3,8 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Data.SqlClient;
+using Mousquetaire.Class;
 using Mousquetaire.Data;
-using Mousquetaire.Models;
 
 namespace Mousquetaire;
 
@@ -52,6 +52,9 @@ public partial class PreparationCommandePage : Page
                     Quantite = reader.GetInt32(reader.GetOrdinal("quantite")),
                     QuantitePreparee = reader.GetInt32(reader.GetOrdinal("quantitePreparee")),
                     QuantitePicking = reader.GetInt32(reader.GetOrdinal("quantitePicking")),
+                    QuantiteMaxPicking = reader.IsDBNull(reader.GetOrdinal("quantiteMaxPicking"))
+                        ? null
+                        : reader.GetInt32(reader.GetOrdinal("quantiteMaxPicking")),
                     Emplacement = reader.GetString(reader.GetOrdinal("emplacement")),
                     StatutPreparation = reader.GetString(reader.GetOrdinal("statutPreparation"))
                 },
@@ -101,9 +104,12 @@ public partial class PreparationCommandePage : Page
                 TitreText.Text = $"Préparation CMD-{idCommande:D4} · {lignes[0].Magasin} · Zone {lignes[0].Zone}";
             }
 
-            int lignesPrelevees = lignes.Count(ligne => ligne.EstPrelevee);
-            ProgressValue.Value = lignes.Count == 0 ? 0 : lignesPrelevees * 100.0 / lignes.Count;
-            ProgressText.Text = $"{lignesPrelevees} / {lignes.Count} lignes prélevées";
+            int quantiteTotale = lignes.Sum(ligne => ligne.Quantite);
+            int quantitePreparee = lignes.Sum(ligne => ligne.QuantitePreparee);
+            ProgressValue.Value = quantiteTotale == 0
+                ? 0
+                : quantitePreparee * 100.0 / quantiteTotale;
+            ProgressText.Text = $"{quantitePreparee} / {quantiteTotale} unités préparées";
 
             string statut = lignes.Count == 0 ? "—" : FormaterStatut(lignes[0].StatutPreparation);
             StatutPreparationText.Text = statut;
@@ -164,9 +170,7 @@ public partial class PreparationCommandePage : Page
                 throw new InvalidOperationException("La procédure de prélèvement n’a retourné aucun résultat.");
             }
 
-            message = resultat.Succes
-                ? "Produit prélevé : stock mis à jour et préparation enregistrée."
-                : resultat.Message;
+            message = resultat.Message;
         }
         catch (SqlException ex)
         {

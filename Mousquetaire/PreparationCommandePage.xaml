@@ -155,6 +155,7 @@
                                 <GridViewColumn Width="80" Header="Conditionnement" DisplayMemberBinding="{Binding Conditionnement}" />
                                 <GridViewColumn Width="55" Header="Qté" DisplayMemberBinding="{Binding Quantite}" />
                                 <GridViewColumn Width="60" Header="Picking" DisplayMemberBinding="{Binding QuantitePicking}" />
+                                <GridViewColumn Width="70" Header="Max picking" DisplayMemberBinding="{Binding QuantiteMaxPicking}" />
                                 <GridViewColumn Width="105" Header="Emplacement" DisplayMemberBinding="{Binding Emplacement}" />
                                 <GridViewColumn Width="95" Header="État" DisplayMemberBinding="{Binding Etat}" />
                             </GridView>

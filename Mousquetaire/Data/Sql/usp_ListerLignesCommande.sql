@@ -23,18 +23,21 @@ BEGIN
 		   l.statut AS statutLigne,
 		   COALESCE(
 			   (SELECT TOP 1 e.code
-				FROM dbo.Palette AS pa
-				INNER JOIN dbo.Emplacement AS e ON e.idEmplacement = pa.idEmplacement
-				WHERE pa.idProduit = p.idProduit
-				  AND e.etage = 0
-				ORDER BY pa.idPalette),
+				FROM dbo.Emplacement AS e
+				WHERE e.idProduitPicking = p.idProduit
+				  AND e.etage = 0),
 			   N'') AS emplacement,
 		   (SELECT COALESCE(SUM(pa.quantite), 0)
 			FROM dbo.Palette AS pa
 			INNER JOIN dbo.Emplacement AS e ON e.idEmplacement = pa.idEmplacement
 			WHERE pa.idProduit = p.idProduit
 			  AND e.idZone = p.idZone
+			  AND e.idProduitPicking = p.idProduit
 			  AND e.etage = 0) AS quantitePicking,
+		   (SELECT e.quantiteMaxPicking
+			FROM dbo.Emplacement AS e
+			WHERE e.idProduitPicking = p.idProduit
+			  AND e.etage = 0) AS quantiteMaxPicking,
 		   pr.statut AS statutPreparation
 	FROM dbo.LigneCommande AS l
 	INNER JOIN dbo.Produit AS p ON p.idProduit = l.idProduit

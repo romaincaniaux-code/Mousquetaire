@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using Microsoft.Data.SqlClient;
+using Mousquetaire.Class;
 using Mousquetaire.Data;
-using Mousquetaire.Models;
 
 namespace Mousquetaire
 {

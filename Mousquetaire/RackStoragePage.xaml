@@ -1,0 +1,234 @@
+<Page
+    x:Class="Mousquetaire.RackStoragePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Stockage en hauteur"
+    Loaded="RackStoragePage_Loaded"
+    Background="#F3F4F6">
+    <Page.Resources>
+        <Style x:Key="RackCellButtonStyle" TargetType="Button">
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Background" Value="#DCFCE7" />
+            <Setter Property="BorderBrush" Value="#86EFAC" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="CellBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="5">
+                            <ContentPresenter
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CellBorder" Property="Opacity" Value="0.82" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CellBorder" Property="Opacity" Value="0.68" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding State}" Value="Reserved">
+                                <Setter Property="Background" Value="#FEF3C7" />
+                                <Setter Property="BorderBrush" Value="#FBBF24" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Free">
+                                <Setter Property="Background" Value="#F3F4F6" />
+                                <Setter Property="BorderBrush" Value="#D1D5DB" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Empty">
+                                <Setter Property="Background" Value="#FEE2E2" />
+                                <Setter Property="BorderBrush" Value="#FCA5A5" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="BorderBrush" Value="#E30613" />
+                                <Setter Property="BorderThickness" Value="2" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="42" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="-12,-12,-12,0" Background="White">
+            <TextBlock Margin="0,0,14,0" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="#E30613" Text="Intermarché" />
+        </Grid>
+
+        <Border Grid.Row="2" Padding="1" Background="#F8FAFC" BorderBrush="#9CA3AF" BorderThickness="1" CornerRadius="4">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.16" />
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="28" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Padding="12,0" Background="#E30613" CornerRadius="3,3,0,0">
+                    <Grid>
+                        <TextBlock VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="White" Text="Gestion du stockage en hauteur" />
+                        <Button Width="30" Height="26" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Content="×" FontSize="18" Foreground="White" Click="FermerButton_Click" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1" Margin="14,12,14,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.05*" />
+                            <ColumnDefinition Width="1.05*" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Margin="0,0,0,4" Foreground="#6B7280" Text="Zone" />
+                            <ComboBox x:Name="ZoneComboBox" Height="34" Padding="8,5" DisplayMemberPath="Label" SelectionChanged="Zone_Changed" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                            <TextBlock Margin="0,0,0,4" Foreground="#6B7280" Text="Allée (1 à 64 · impaire à gauche, paire à droite)" />
+                            <ComboBox x:Name="AisleComboBox" Height="34" Padding="8,5" DisplayMemberPath="Label" SelectionChanged="Aisle_Changed" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Margin="0,0,0,4" Foreground="#6B7280" Text="Produit" />
+                            <TextBox x:Name="ProductSearchTextBox" Height="34" Padding="9,7" VerticalContentAlignment="Center" Foreground="#9CA3AF" Text="Rechercher un produit..." GotFocus="ProductSearch_GotFocus" LostFocus="ProductSearch_LostFocus" TextChanged="ProductSearch_TextChanged" />
+                        </StackPanel>
+                    </Grid>
+
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,8" VerticalAlignment="Center">
+                        <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#6B7280" Text="Légende" />
+                        <Border Margin="0,0,7,0" Padding="8,2" Background="#DCFCE7" CornerRadius="10"><TextBlock FontSize="11" FontWeight="SemiBold" Foreground="#15803D" Text="Occupé" /></Border>
+                        <Border Margin="0,0,7,0" Padding="8,2" Background="#FEF3C7" CornerRadius="10"><TextBlock FontSize="11" FontWeight="SemiBold" Foreground="#A16207" Text="Réservé" /></Border>
+                        <Border Margin="0,0,7,0" Padding="8,2" Background="#F3F4F6" CornerRadius="10"><TextBlock FontSize="11" FontWeight="SemiBold" Foreground="#374151" Text="Libre" /></Border>
+                        <Border Margin="0,0,8,0" Padding="8,2" Background="#FEE2E2" CornerRadius="10"><TextBlock FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" Text="Vide / rupture" /></Border>
+                        <TextBlock VerticalAlignment="Center" Foreground="#6B7280" Text="Code : A04_E03_07 = allée · étage · emplacement" />
+                    </WrapPanel>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="7*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="3*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Padding="14" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="RackTitleText" Grid.Row="0" Margin="0,0,0,8" FontSize="14" FontWeight="SemiBold" Foreground="#1F2937" Text="Allée 04 · état des racks" />
+                                <ItemsControl Grid.Row="1" Margin="38,0,0,2" ItemsSource="{Binding ColumnHeaders}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="10" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock HorizontalAlignment="Center" Foreground="#6B7280" Text="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ItemsControl x:Name="RackRowsItemsControl" Grid.Row="2" ItemsSource="{Binding VisibleRows}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Height="72">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="38" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="#6B7280" Text="{Binding Level}" />
+                                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><UniformGrid Columns="10" /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Style="{StaticResource RackCellButtonStyle}" Visibility="{Binding Visibility}" Click="RackCell_Click">
+                                                                <Grid>
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="Auto" />
+                                                                        <RowDefinition Height="*" />
+                                                                        <RowDefinition Height="Auto" />
+                                                                    </Grid.RowDefinitions>
+                                                                    <TextBlock Grid.Row="0" FontSize="9" Foreground="#6B7280" Text="{Binding ShortCode}" />
+                                                                    <TextBlock Grid.Row="1" VerticalAlignment="Center" FontSize="15" FontWeight="Bold" Foreground="#1F2937" Text="{Binding QuantityDisplay}" />
+                                                                    <TextBlock Grid.Row="2" FontSize="9" Foreground="#374151" Text="{Binding ProductDisplay}" TextTrimming="CharacterEllipsis" />
+                                                                </Grid>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Grid.Row="3" Margin="0,5,0,0" Foreground="#6B7280" Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+
+                        <StackPanel Grid.Column="2">
+                            <Border Padding="14" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8">
+                                <StackPanel>
+                                    <TextBlock Margin="0,0,0,8" FontSize="14" FontWeight="SemiBold" Foreground="#1F2937" Text="Emplacement sélectionné" />
+                                    <StackPanel Margin="0,0,0,7" Orientation="Horizontal">
+                                        <TextBlock VerticalAlignment="Center" FontSize="19" FontWeight="Bold" Foreground="#E30613" Text="{Binding SelectedSlot.Code}" />
+                                        <Border Margin="10,0,0,0" Padding="8,2" VerticalAlignment="Center" CornerRadius="10">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#DCFCE7" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedSlot.State}" Value="Reserved"><Setter Property="Background" Value="#FEF3C7" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding SelectedSlot.State}" Value="Free"><Setter Property="Background" Value="#F3F4F6" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding SelectedSlot.State}" Value="Empty"><Setter Property="Background" Value="#FEE2E2" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="#15803D" Text="{Binding SelectedSlot.StatusLabel}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Foreground="#6B7280" Text="Produit" /><TextBlock Grid.Row="0" Grid.Column="1" Margin="10,0,0,5" FontWeight="SemiBold" Text="{Binding SelectedSlot.ProductDisplay}" />
+                                        <TextBlock Grid.Row="1" Foreground="#6B7280" Text="Quantité disponible" /><TextBlock Grid.Row="1" Grid.Column="1" Margin="10,0,0,5" FontWeight="SemiBold" Text="{Binding SelectedSlot.QuantityDetails}" />
+                                        <TextBlock Grid.Row="2" Foreground="#6B7280" Text="Palette" /><TextBlock Grid.Row="2" Grid.Column="1" Margin="10,0,0,5" FontWeight="SemiBold" Text="{Binding SelectedSlot.PalletDisplay}" />
+                                        <TextBlock Grid.Row="3" Foreground="#6B7280" Text="Allée" /><TextBlock Grid.Row="3" Grid.Column="1" Margin="10,0,0,0" FontWeight="SemiBold" Text="{Binding SelectedSlot.AisleDisplay}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Margin="0,12,0,0" Padding="14" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8">
+                                <StackPanel>
+                                    <TextBlock x:Name="SummaryTitleText" Margin="0,0,0,8" FontSize="14" FontWeight="SemiBold" Foreground="#1F2937" Text="Synthèse de l’allée" />
+                                    <ProgressBar x:Name="OccupancyProgressBar" Height="8" Minimum="0" Maximum="100" Foreground="#16A34A" Background="#E5E7EB" />
+                                    <TextBlock x:Name="SummaryText" Margin="0,8,0,0" Foreground="#6B7280" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

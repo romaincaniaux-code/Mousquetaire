@@ -1,4 +1,4 @@
-namespace Mousquetaire.Models;
+namespace Mousquetaire.Class;
 
 public sealed class ResultatOperationPreparation
 {

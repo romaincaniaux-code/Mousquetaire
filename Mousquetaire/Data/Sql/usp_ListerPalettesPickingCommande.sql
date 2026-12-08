@@ -21,7 +21,8 @@ BEGIN
 	FROM dbo.Palette AS pa
 	INNER JOIN dbo.Produit AS p ON p.idProduit = pa.idProduit
 	INNER JOIN dbo.Emplacement AS e ON e.idEmplacement = pa.idEmplacement
-	WHERE e.etage > 0
+	WHERE pa.quantite > 0
+	  AND e.etage > 0
 	  AND (@idZone IS NULL OR e.idZone = @idZone)
 	  AND EXISTS
 	  (

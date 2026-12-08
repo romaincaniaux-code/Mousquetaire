@@ -1,4 +1,4 @@
-namespace Mousquetaire.Models;
+namespace Mousquetaire.Class;
 
 public sealed class LigneCommandeDetail
 {
@@ -13,8 +13,8 @@ public sealed class LigneCommandeDetail
     public string Conditionnement => !QuantiteProduit.HasValue
         ? string.Empty
         : UniteProduit == "x"
-            ? $"x{QuantiteProduit.Value:0.###}"
-            : $"{QuantiteProduit.Value:0.###} {UniteProduit}".Trim();
+            ? $"x{QuantiteProduit.Value:0}"
+            : $"{QuantiteProduit.Value:0} {UniteProduit}".Trim();
 
     public string Magasin { get; init; } = string.Empty;
 
@@ -26,22 +26,17 @@ public sealed class LigneCommandeDetail
 
     public int QuantitePicking { get; init; }
 
+    public int? QuantiteMaxPicking { get; init; }
+
     public string Emplacement { get; init; } = string.Empty;
 
     public string StatutPreparation { get; init; } = string.Empty;
 
     public bool EstPrelevee => Quantite > 0 && QuantitePreparee >= Quantite;
 
-    public bool PeutEtrePrelevee
-    {
-        get
-        {
-            int quantiteRestante = Quantite - QuantitePreparee;
-            return !EstPrelevee && QuantitePicking >= quantiteRestante;
-        }
-    }
+    public bool PeutEtrePrelevee => !EstPrelevee;
 
     public string Etat => EstPrelevee
-        ? "Prélevé"
-        : PeutEtrePrelevee ? "Disponible en picking" : "Stock insuffisant";
+        ? "Préparé"
+        : QuantitePicking > 0 ? "Stock en picking" : "À réapprovisionner";
 }

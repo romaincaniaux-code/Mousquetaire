@@ -1,5 +1,5 @@
 using System.Windows;
-using Mousquetaire.Models;
+using Mousquetaire.Class;
 
 namespace Mousquetaire;
 
@@ -11,14 +11,23 @@ public partial class FenetrePrincipale : Window
 
     private readonly Utilisateur utilisateur;
 
+    public int IdUtilisateurConnecte => utilisateur.IdUtilisateur;
+
     public FenetrePrincipale(Utilisateur utilisateur)
     {
         InitializeComponent();
 
         this.utilisateur = utilisateur;
-        UserStatusText.Text = $"Connecté : {utilisateur.Prenom} {utilisateur.Nom}";
+        UserStatusText.Text = $"Connecté : {utilisateur.Prenom} {utilisateur.Nom} · {NomRole(utilisateur.IdRole)}";
         ConfigurerMenu();
-        AfficherTableauDeBord();
+        if (utilisateur.IdRole == CaristeRoleId)
+        {
+            ContentFrame.Navigate(new RackStoragePage(utilisateur.IdUtilisateur));
+        }
+        else
+        {
+            AfficherTableauDeBord();
+        }
     }
 
     private void ConfigurerMenu()
@@ -26,25 +35,24 @@ public partial class FenetrePrincipale : Window
         ResponsableCommandesMenu.Visibility = utilisateur.IdRole == ResponsableRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
-        ResponsableUtilisateursMenu.Visibility = utilisateur.IdRole == ResponsableRoleId
-            ? Visibility.Visible
-            : Visibility.Collapsed;
         PreparateurCommandesMenu.Visibility = utilisateur.IdRole == PreparateurRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
-        PreparateurReapproMenu.Visibility = utilisateur.IdRole == PreparateurRoleId
-            ? Visibility.Visible
-            : Visibility.Collapsed;
         CaristeDemandesMenu.Visibility = utilisateur.IdRole == CaristeRoleId
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-        CaristePickingMenu.Visibility = utilisateur.IdRole == CaristeRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
         CaristeStockageMenu.Visibility = utilisateur.IdRole == CaristeRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
     }
+
+    private static string NomRole(int idRole) => idRole switch
+    {
+        ResponsableRoleId => "Responsable",
+        CaristeRoleId => "Cariste",
+        PreparateurRoleId => "Préparateur",
+        _ => "Utilisateur"
+    };
 
     private void SuiviCommandes_Click(object sender, RoutedEventArgs e)
     {
@@ -80,24 +88,24 @@ public partial class FenetrePrincipale : Window
 
     private void AccueilMenu_Click(object sender, RoutedEventArgs e)
     {
+        if (utilisateur.IdRole == CaristeRoleId)
+        {
+            ContentFrame.Navigate(new RackStoragePage(utilisateur.IdUtilisateur));
+            return;
+        }
+
         AfficherTableauDeBord();
     }
+
+    private void StockageHauteur_Click(object sender, RoutedEventArgs e)
+    {
+        ContentFrame.Navigate(new RackStoragePage(utilisateur.IdUtilisateur));
+    }
+
     private void ListeDemandes_Click(object sender, RoutedEventArgs e)
     {
-        ContentFrame.Navigate(new DemandesPage());
+        ContentFrame.Navigate(new DemandesPage(utilisateur.IdUtilisateur));
     }
-    private void ImporterCommandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void CommandesImportees_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void RepartitionCommandes_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void AssignerPreparateurs_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void ComptesUtilisateurs_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void RolesEtZones_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void DemanderPalette_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void PalettesDisponibles_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    
-    private void DetailsDemande_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void ConfirmerDeplacement_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
-    private void EtatRacks_Click(object sender, RoutedEventArgs e) => ContentFrame.Content = null;
 
     private void LogoutMenu_Click(object sender, RoutedEventArgs e)
     {

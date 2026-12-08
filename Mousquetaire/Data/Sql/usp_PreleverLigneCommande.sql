@@ -15,14 +15,18 @@ BEGIN
 	SET XACT_ABORT ON;
 
 	DECLARE @idZone INT;
+	DECLARE @idPreparation INT;
 	DECLARE @quantite INT;
 	DECLARE @quantitePreparee INT;
-	DECLARE @idPreparation INT;
 	DECLARE @stockPicking INT;
+	DECLARE @quantiteAprelever INT;
+	DECLARE @quantiteRestantePicking INT;
 	DECLARE @quantiteRestante INT;
 	DECLARE @idPalette INT;
 	DECLARE @quantitePalette INT;
 	DECLARE @quantiteAUtiliser INT;
+	DECLARE @idEmplacementPicking INT;
+	DECLARE @demandeActive BIT = 0;
 
 	BEGIN TRY
 		BEGIN TRANSACTION;
@@ -64,23 +68,89 @@ BEGIN
 			ON e.idEmplacement = pa.idEmplacement
 		WHERE pa.idProduit = @idProduit
 		  AND e.idZone = @idZone
-		  AND e.etage = 0;
+		  AND e.etage = 0
+		  AND e.idProduitPicking = @idProduit;
 
 		SET @quantiteRestante = @quantite - @quantitePreparee;
+		SET @quantiteAprelever = CASE
+			WHEN @stockPicking < @quantiteRestante THEN @stockPicking
+			ELSE @quantiteRestante
+		END;
+		SET @quantiteRestante = @quantiteRestante - @quantiteAprelever;
+		SET @quantiteRestantePicking = @quantiteAprelever;
 
-		IF @stockPicking < @quantiteRestante
+		IF @quantiteRestante > 0
 		BEGIN
-			COMMIT TRANSACTION;
-			SELECT CAST(0 AS BIT) AS succes,
-				   CAST(N'Stock insuffisant en picking : quantité demandée ' AS NVARCHAR(200))
-					   + CAST(@quantiteRestante AS NVARCHAR(20))
-					   + N', quantité disponible '
-					   + CAST(@stockPicking AS NVARCHAR(20))
-					   + N'.' AS message;
-			RETURN;
+			IF EXISTS
+			(
+				SELECT 1
+				FROM dbo.DemandePalette AS d WITH (UPDLOCK, HOLDLOCK)
+				INNER JOIN dbo.Emplacement AS e ON e.idEmplacement = d.idEmplacement
+				WHERE d.idProduit = @idProduit
+				  AND e.idZone = @idZone
+				  AND d.statut IN (N'Demandee', N'EnCours')
+			)
+			BEGIN
+				SET @demandeActive = 1;
+			END
+			ELSE
+			BEGIN
+				SELECT TOP 1 @idEmplacementPicking = e.idEmplacement
+				FROM dbo.Emplacement AS e WITH (UPDLOCK, HOLDLOCK)
+				WHERE e.idZone = @idZone
+				  AND e.etage = 0
+				  AND
+				  (
+					  e.idProduitPicking = @idProduit
+					  OR
+					  (
+						  e.idProduitPicking IS NULL
+						  AND NOT EXISTS
+						  (
+							  SELECT 1
+							  FROM dbo.Emplacement AS emplacementAffecte
+							  WHERE emplacementAffecte.idProduitPicking = @idProduit
+						  )
+					  )
+				  )
+				  AND NOT EXISTS
+				  (
+					  SELECT 1
+					  FROM dbo.Palette AS pa WITH (UPDLOCK, HOLDLOCK)
+					  WHERE pa.idEmplacement = e.idEmplacement
+						AND pa.idProduit <> @idProduit
+				  )
+				  AND NOT EXISTS
+				  (
+					  SELECT 1
+					  FROM dbo.DemandePalette AS d WITH (UPDLOCK, HOLDLOCK)
+					  WHERE d.idEmplacement = e.idEmplacement
+						AND d.statut IN (N'Demandee', N'EnCours')
+				  )
+				ORDER BY CASE WHEN e.idProduitPicking = @idProduit THEN 0 ELSE 1 END,
+						 e.idEmplacement;
+
+				IF @idEmplacementPicking IS NULL
+				BEGIN
+					COMMIT TRANSACTION;
+					SELECT CAST(0 AS BIT) AS succes,
+						   CAST(N'Aucun emplacement libre en picking pour demander une palette.' AS NVARCHAR(200)) AS message;
+					RETURN;
+				END;
+
+				UPDATE dbo.Emplacement
+				SET idProduitPicking = @idProduit
+				WHERE idEmplacement = @idEmplacementPicking
+				  AND (idProduitPicking = @idProduit OR idProduitPicking IS NULL);
+
+				IF @@ROWCOUNT <> 1
+				BEGIN
+					THROW 51003, N'L’emplacement de picking a été affecté à un autre produit. Réessayez.', 1;
+				END;
+			END;
 		END;
 
-		WHILE @quantiteRestante > 0
+		WHILE @quantiteRestantePicking > 0
 		BEGIN
 			SET @idPalette = NULL;
 
@@ -92,16 +162,17 @@ BEGIN
 			WHERE pa.idProduit = @idProduit
 			  AND e.idZone = @idZone
 			  AND e.etage = 0
+			  AND e.idProduitPicking = @idProduit
 			  AND pa.quantite > 0
 			ORDER BY pa.idPalette;
 
 			IF @idPalette IS NULL
 			BEGIN
-				BREAK;
+				THROW 51002, N'Le stock en picking a changé pendant le prélèvement. Réessayez.', 1;
 			END;
 
 			SET @quantiteAUtiliser = CASE
-				WHEN @quantitePalette >= @quantiteRestante THEN @quantiteRestante
+				WHEN @quantitePalette >= @quantiteRestantePicking THEN @quantiteRestantePicking
 				ELSE @quantitePalette
 			END;
 
@@ -109,30 +180,45 @@ BEGIN
 			SET quantite = quantite - @quantiteAUtiliser
 			WHERE idPalette = @idPalette;
 
-			SET @quantiteRestante = @quantiteRestante - @quantiteAUtiliser;
+			SET @quantiteRestantePicking = @quantiteRestantePicking - @quantiteAUtiliser;
 		END;
 
-		IF @quantiteRestante > 0
+		IF @quantiteRestante > 0 AND @demandeActive = 0
 		BEGIN
-			THROW 51002, N'Le stock en picking a changé pendant le prélèvement. Réessayez.', 1;
+			INSERT INTO dbo.DemandePalette (statut, dateDemande, idProduit, idPreparateur, idEmplacement)
+			VALUES (N'Demandee', SYSDATETIME(), @idProduit, @idPreparateur, @idEmplacementPicking);
 		END;
 
-		UPDATE dbo.Preparation
-		SET dateDebut = COALESCE(dateDebut, SYSDATETIME()),
-			statut = N'EnCours'
-		WHERE idPreparation = @idPreparation
-		  AND statut <> N'Terminee';
+		IF @stockPicking > 0
+		BEGIN
+			UPDATE dbo.Preparation
+			SET dateDebut = COALESCE(dateDebut, SYSDATETIME()),
+				statut = N'EnCours'
+			WHERE idPreparation = @idPreparation
+			  AND statut <> N'Terminee';
 
-		UPDATE dbo.LigneCommande
-		SET quantitePreparee = @quantite,
-			statut = N'Preparee'
-		WHERE idCommande = @idCommande
-		  AND idProduit = @idProduit;
+			UPDATE dbo.LigneCommande
+			SET quantitePreparee = quantitePreparee + @quantiteAprelever,
+				statut = CASE
+					WHEN quantitePreparee + @quantiteAprelever >= quantite THEN N'Preparee'
+					ELSE N'APreparer'
+				END
+			WHERE idCommande = @idCommande
+			  AND idProduit = @idProduit;
+		END;
 
 		COMMIT TRANSACTION;
 
 		SELECT CAST(1 AS BIT) AS succes,
-			   CAST(N'Produit prélevé : stock mis à jour et préparation enregistrée.' AS NVARCHAR(200)) AS message;
+			   CASE
+				   WHEN @quantiteRestante = 0
+					   THEN CONCAT(N'Produit entièrement préparé. ', @quantiteAprelever, N' unité(s) prélevée(s).')
+				   WHEN @demandeActive = 1 AND @quantiteAprelever = 0
+					   THEN N'Aucun stock disponible en picking. La demande de palette est en attente.'
+				   WHEN @demandeActive = 1
+					   THEN CONCAT(@quantiteAprelever, N' unité(s) prélevée(s). Une demande de palette est déjà en attente.')
+				   ELSE CONCAT(@quantiteAprelever, N' unité(s) prélevée(s). Une demande de palette complète a été créée.')
+			   END AS message;
 	END TRY
 	BEGIN CATCH
 		IF XACT_STATE() <> 0

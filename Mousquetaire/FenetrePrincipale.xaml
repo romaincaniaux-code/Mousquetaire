@@ -2,13 +2,23 @@
     x:Class="Mousquetaire.FenetrePrincipale"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Prep'Order"
-    Width="1100"
-    Height="720"
-    MinWidth="820"
-    MinHeight="600"
+    Title="Prep'Order – Gestion des préparations de commande Intermarché"
+    Width="1320"
+    Height="820"
+    MinWidth="1100"
+    MinHeight="720"
     Background="#F3F4F6"
     WindowStartupLocation="CenterScreen">
+    <Window.Icon>
+        <DrawingImage>
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#E30613" Geometry="M1,1 H15 V15 H1 Z" />
+                    <GeometryDrawing Brush="White" Geometry="M4,3 H9 C11,3 12,4 12,6 C12,8 11,9 9,9 H6 V13 H4 Z M6,5 V7 H9 C9.7,7 10,6.7 10,6 C10,5.3 9.7,5 9,5 Z" />
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+    </Window.Icon>
     <DockPanel>
         <Menu
             Padding="8"
@@ -16,60 +26,29 @@
             DockPanel.Dock="Top"
             Foreground="#1F2937">
             <MenuItem Click="AccueilMenu_Click" Header="Accueil" />
-
+            <MenuItem
+                x:Name="CaristeDemandesMenu"
+                Click="ListeDemandes_Click"
+                Header="Demandes de palettes"
+                Visibility="Collapsed" />
+            <MenuItem
+                x:Name="CaristeStockageMenu"
+                Click="StockageHauteur_Click"
+                Header="Stockage en hauteur"
+                Visibility="Collapsed" />
             <MenuItem
                 x:Name="ResponsableCommandesMenu"
                 Header="Commandes"
                 Visibility="Collapsed">
-                <MenuItem Click="ImporterCommandes_Click" Header="Importer un fichier CSV" />
-                <MenuItem Click="CommandesImportees_Click" Header="Commandes importées" />
-                <MenuItem Click="RepartitionCommandes_Click" Header="Répartition par zone" />
-                <MenuItem Click="AssignerPreparateurs_Click" Header="Assigner les préparateurs" />
                 <MenuItem Click="SuiviCommandes_Click" Header="Suivi des commandes" />
             </MenuItem>
-            <MenuItem
-                x:Name="ResponsableUtilisateursMenu"
-                Header="Utilisateurs"
-                Visibility="Collapsed">
-                <MenuItem Click="ComptesUtilisateurs_Click" Header="Comptes utilisateurs" />
-                <MenuItem Click="RolesEtZones_Click" Header="Rôles et zones" />
-            </MenuItem>
-
             <MenuItem
                 x:Name="PreparateurCommandesMenu"
                 Click="MesCommandes_Click"
                 Header="Mes commandes"
                 Visibility="Collapsed" />
-            <MenuItem
-                x:Name="PreparateurReapproMenu"
-                Header="Réapprovisionnement picking"
-                Visibility="Collapsed">
-                <MenuItem Click="DemanderPalette_Click" Header="Demander une palette" />
-                <MenuItem Click="PalettesDisponibles_Click" Header="Palettes disponibles" />
-            </MenuItem>
-
-            <MenuItem
-                x:Name="CaristeDemandesMenu"
-                Click="ListeDemandes_Click"
-                Header="Liste des demandes"
-                Visibility="Collapsed" />
-            <MenuItem
-                x:Name="CaristePickingMenu"
-                Header="Picking"
-                Visibility="Collapsed">
-                <MenuItem Click="ConfirmerDeplacement_Click" Header="Confirmer un déplacement" />
-            </MenuItem>
-            <MenuItem
-                x:Name="CaristeStockageMenu"
-                Header="Stockage en hauteur"
-                Visibility="Collapsed">
-                <MenuItem Click="EtatRacks_Click" Header="État des racks" />
-            </MenuItem>
-
-            <Separator />
             <MenuItem Click="LogoutMenu_Click" Header="Se déconnecter" />
         </Menu>
-
 
         <Border
             Padding="12,8"
@@ -77,7 +56,17 @@
             BorderBrush="#E5E7EB"
             BorderThickness="0,1,0,0"
             DockPanel.Dock="Bottom">
-            <TextBlock x:Name="UserStatusText" Foreground="#6B7280" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="UserStatusText" VerticalAlignment="Center" Foreground="#6B7280" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Margin="0,0,7,0" Fill="#16A34A" />
+                    <TextBlock Foreground="#6B7280" Text="SQL Server · Base de Heudebouville · v1.0" />
+                </StackPanel>
+            </Grid>
         </Border>
 
         <Frame

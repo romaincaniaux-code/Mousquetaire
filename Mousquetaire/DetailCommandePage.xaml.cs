@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Data.SqlClient;
+using Mousquetaire.Class;
 using Mousquetaire.Data;
-using Mousquetaire.Models;
 
 namespace Mousquetaire;
 
@@ -16,7 +16,7 @@ public partial class DetailCommandePage : Page
         InitializeComponent();
         this.idCommande = idCommande;
         this.idZone = idZone;
-        TitreText.Text = $"Commande CMD-{idCommande:D4}";
+        TitreText.Text = $"Commande CMD-{idCommande}";
         Loaded += DetailCommandePage_Loaded;
     }
 
