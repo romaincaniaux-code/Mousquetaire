@@ -12,11 +12,13 @@ namespace Mousquetaire
     public partial class DemandesPage : Page
     {
         private readonly int idCariste;
+        private readonly Action<int>? demandeConsultee;
 
-        public DemandesPage(int idCariste)
+        public DemandesPage(int idCariste, Action<int>? demandeConsultee = null)
         {
             InitializeComponent();
             this.idCariste = idCariste;
+            this.demandeConsultee = demandeConsultee;
         }
 
         private async void DemandesListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -34,6 +36,7 @@ namespace Mousquetaire
                 return;
             }
 
+            demandeConsultee?.Invoke(demande.IdDemande);
             DetailsNumero.Text = demande.NumeroDemande;
             DetailsHeure.Text = demande.DateDemande.ToString("dd/MM/yyyy HH:mm");
             DetailsPreparateur.Text = demande.Preparateur;
