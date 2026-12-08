@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Data.SqlClient;
 using Mousquetaire.Class;
 using Mousquetaire.Data;
+using Mousquetaire.Services;
 
 namespace Mousquetaire;
 
@@ -15,23 +17,29 @@ public partial class FenetrePrincipale : Window
 
     private readonly Utilisateur utilisateur;
     private readonly DispatcherTimer demandesTimer;
+    private readonly INotificationService notificationService;
     private HashSet<int>? activeDemandIds;
     private readonly HashSet<int> unreadDemandIds = new();
     private bool isCheckingDemandes;
-    private bool notificationErrorVisible;
 
-    private sealed record DemandeNotification(int Id, string Statut);
+    private sealed record DemandeNotification(int Id, string Statut, string Produit, string Zone, string Preparateur);
 
     public FenetrePrincipale(Utilisateur utilisateur)
+        : this(utilisateur, null)
+    {
+    }
+
+    public FenetrePrincipale(Utilisateur utilisateur, INotificationService? notificationService)
     {
         InitializeComponent();
 
+        this.utilisateur = utilisateur;
+        this.notificationService = notificationService ?? new WpfNotificationService(this);
         demandesTimer = new DispatcherTimer { Interval = IntervalleVerificationDemandes };
         demandesTimer.Tick += DemandesTimer_Tick;
         Loaded += FenetrePrincipale_Loaded;
         Closed += FenetrePrincipale_Closed;
 
-        this.utilisateur = utilisateur;
         UserStatusText.Text = $"Connecté : {utilisateur.Prenom} {utilisateur.Nom} · {NomRole(utilisateur.IdRole)}";
         ConfigurerMenu();
         if (utilisateur.IdRole == CaristeRoleId)
@@ -146,46 +154,62 @@ public partial class FenetrePrincipale : Window
                 "dbo.ListerDemandesPalette",
                 reader => new DemandeNotification(
                     reader.GetInt32(reader.GetOrdinal("idDemande")),
-                    reader.GetString(reader.GetOrdinal("statut"))));
+                    reader.GetString(reader.GetOrdinal("statut")),
+                    reader.GetString(reader.GetOrdinal("produit")),
+                    reader.GetString(reader.GetOrdinal("zone")),
+                    reader.GetString(reader.GetOrdinal("preparateur"))));
 
             List<DemandeNotification> demandesActives = demandes
                 .Where(demande => demande.Statut is "Demandee" or "EnCours")
                 .ToList();
 
             HashSet<int> idsActifs = demandesActives.Select(demande => demande.Id).ToHashSet();
-            notificationErrorVisible = false;
 
             if (activeDemandIds is null)
             {
                 activeDemandIds = idsActifs;
                 unreadDemandIds.UnionWith(idsActifs);
+                MettreAJourCompteurDemandes();
+                AfficherNotification(demandesActives);
             }
             else
             {
-                unreadDemandIds.UnionWith(idsActifs.Except(activeDemandIds));
+                List<DemandeNotification> nouvellesDemandes = demandesActives
+                    .Where(demande => !activeDemandIds.Contains(demande.Id))
+                    .ToList();
+                unreadDemandIds.UnionWith(nouvellesDemandes.Select(demande => demande.Id));
                 activeDemandIds = idsActifs;
+                unreadDemandIds.IntersectWith(idsActifs);
+                MettreAJourCompteurDemandes();
+                AfficherNotification(nouvellesDemandes);
             }
-
-            unreadDemandIds.IntersectWith(idsActifs);
-            MettreAJourCompteurDemandes();
         }
         catch (SqlException ex)
         {
-            if (!notificationErrorVisible)
-            {
-                MessageBox.Show(
-                    this,
-                    $"Impossible de vérifier les demandes de palettes (erreur SQL {ex.Number}).",
-                    "Notifications indisponibles",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                notificationErrorVisible = true;
-            }
+            Debug.WriteLine($"Erreur SQL {ex.Number} lors de la vérification des demandes de palettes : {ex.Message}");
         }
         finally
         {
             isCheckingDemandes = false;
         }
+    }
+
+    private void AfficherNotification(IReadOnlyList<DemandeNotification> demandes)
+    {
+        if (demandes.Count == 0)
+        {
+            return;
+        }
+
+        string titre = demandes.Count == 1
+            ? "Nouvelle demande de palette"
+            : $"{demandes.Count} nouvelles demandes de palettes";
+        // On crée un message en listant chaque demande avec son produit, sa zone et le préparateur qui l'a demandée séparés par des sauts de lignes (Environment.NewLine)
+        string message = string.Join(
+            Environment.NewLine,
+            demandes.Select(demande => $"• {demande.Produit} · Zone {demande.Zone} · demandée par {demande.Preparateur}"));
+
+        notificationService.ShowInformation(titre, message);
     }
 
     private void MettreAJourCompteurDemandes()

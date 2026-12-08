@@ -6,9 +6,6 @@ using Mousquetaire.Data;
 
 namespace Mousquetaire
 {
-    /// <summary>
-    /// Logique d'interaction pour DemandesPage.xaml
-    /// </summary>
     public partial class DemandesPage : Page
     {
         private readonly int idCariste;

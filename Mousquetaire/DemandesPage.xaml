@@ -9,24 +9,17 @@
     d:DesignHeight="600"
     d:DesignWidth="1000"
     mc:Ignorable="d">
-    <Grid Margin="14" Background="#F3F4F6">
+    <Grid Margin="24" Background="#F3F5F9">
         <Grid.RowDefinitions>
-            <RowDefinition Height="36" />
-            <RowDefinition Height="12" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="18" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border
-            Grid.Row="0"
-            Padding="12,0"
-            Background="#E30613"
-            CornerRadius="6,6,0,0">
-            <TextBlock
-                VerticalAlignment="Center"
-                FontWeight="SemiBold"
-                Foreground="White"
-                Text="Demandes de palettes à replacer en zone de picking" />
-        </Border>
+        <StackPanel Grid.Row="0" Margin="0,4,0,0">
+            <TextBlock Text="Demandes de palettes" FontSize="27" FontWeight="Bold" Foreground="#1F2A37" />
+            <TextBlock Margin="0,5,0,0" FontSize="13" Foreground="#637083" Text="Suivez les réapprovisionnements et confirmez le déplacement vers le picking." />
+        </StackPanel>
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
@@ -39,9 +32,9 @@
                 Grid.Column="0"
                 Padding="16"
                 Background="White"
-                BorderBrush="#E5E7EB"
+                BorderBrush="#E4E8EF"
                 BorderThickness="1"
-                CornerRadius="8">
+                CornerRadius="12">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -97,9 +90,9 @@
                     Grid.Row="0"
                     Padding="16"
                     Background="White"
-                    BorderBrush="#E5E7EB"
+                    BorderBrush="#E4E8EF"
                     BorderThickness="1"
-                    CornerRadius="8">
+                    CornerRadius="12">
                     <StackPanel>
                         <TextBlock
                             FontSize="16"
@@ -148,14 +141,14 @@
                     Grid.Row="2"
                     Padding="16"
                     Background="White"
-                    BorderBrush="#E5E7EB"
+                    BorderBrush="#E4E8EF"
                     BorderThickness="1"
-                    CornerRadius="8">
+                    CornerRadius="12">
                     <StackPanel>
                         <TextBlock
                             FontSize="16"
                             FontWeight="SemiBold"
-                            Foreground="#1F2937"
+                            Foreground="#25343B"
                             Text="Confirmation du stockage" />
                         <CheckBox
                             x:Name="PaletteDeplaceeCheckBox"
@@ -167,8 +160,8 @@
                             Unchecked="Confirmation_CheckChanged" />
                         <Button
                             x:Name="ConfirmerStockageButton"
-                            Height="38"
-                            Background="#16A34A"
+                            Height="42"
+                            Background="#378456"
                             BorderThickness="0"
                             Content="Confirmer le stockage"
                             FontWeight="SemiBold"
@@ -182,9 +175,9 @@
                     Grid.Row="4"
                     Padding="16"
                     Background="White"
-                    BorderBrush="#E5E7EB"
+                    BorderBrush="#E4E8EF"
                     BorderThickness="1"
-                    CornerRadius="8">
+                    CornerRadius="12">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />

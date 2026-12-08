@@ -1,78 +1,67 @@
 ﻿<Window x:Class="Mousquetaire.LoginPage"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Mousquetaire"
-        mc:Ignorable="d"
         Title="Connexion - Prep'Order"
-        Height="620" Width="960"
-        MinHeight="540" MinWidth="720"
+        Height="700" Width="1120"
+        MinHeight="620" MinWidth="900"
         WindowStartupLocation="CenterScreen"
-        Background="#F3F4F6">
+        Background="#F3F5F9">
     <Window.Resources>
         <Style x:Key="FieldInputStyle" TargetType="Control">
-            <Setter Property="Height" Value="46" />
-            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Padding" Value="14,0" />
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="#1F2937" />
-            <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="#E5E7EB" />
+            <Setter Property="Foreground" Value="#1F2A37" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#D7DFEA" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#E30613" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#B3000F" />
-                </Trigger>
-            </Style.Triggers>
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#D94853" />
+            <Setter Property="FontSize" Value="14" />
         </Style>
     </Window.Resources>
 
     <Grid>
-        <Border Width="420"
-            Padding="40"
-            Background="White"
-            BorderBrush="#E5E7EB"
-            BorderThickness="1"
-            CornerRadius="16"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="28" ShadowDepth="4" Opacity="0.12" Color="#1F2937" />
-            </Border.Effect>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.05*" />
+            <ColumnDefinition Width="0.95*" />
+        </Grid.ColumnDefinitions>
 
-            <StackPanel>
-                <Border Width="52" Height="52" CornerRadius="14" Background="#E30613" HorizontalAlignment="Left">
-                    <TextBlock Text="P" Foreground="#FFC600" FontSize="25" FontWeight="Bold"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border Grid.Column="0" Background="#1F2A37">
+            <StackPanel Margin="56" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border Width="54" Height="54" HorizontalAlignment="Center" CornerRadius="15" Background="#D94853">
+                    <TextBlock Text="P" Foreground="#FFD45A" FontSize="29" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-
-                <TextBlock Text="Bienvenue" Margin="0,28,0,6" FontSize="28" FontWeight="SemiBold" Foreground="#1F2937" />
-                <TextBlock Text="Connectez-vous à Prep'Order"
-                           Margin="0,0,0,28" FontSize="14" Foreground="#6B7280" TextWrapping="Wrap" />
-
-                <TextBlock Text="Identifiant" Margin="0,0,0,8" FontSize="13" FontWeight="SemiBold" Foreground="#1F2937" />
-                <TextBox x:Name="LoginTextBox" Style="{StaticResource FieldInputStyle}"
-                         AutomationProperties.Name="Identifiant" />
-
-                <TextBlock Text="Mot de passe" Margin="0,20,0,8" FontSize="13" FontWeight="SemiBold" Foreground="#1F2937" />
-                <PasswordBox x:Name="PasswordInput" Style="{StaticResource FieldInputStyle}"
-                             AutomationProperties.Name="Mot de passe" />
-
-                <Button Content="Se connecter" Click="LoginButton_Click" IsDefault="True"
-                        Height="48" Margin="0,28,0,0" Style="{StaticResource PrimaryButtonStyle}" />
-
-                <TextBlock x:Name="StatusText" Margin="0,16,0,0" FontSize="13"
-                           Foreground="#B3000F" TextWrapping="Wrap" Visibility="Collapsed" />
+                <TextBlock Text="Prep’Order" Margin="0,18,0,0" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" />
+                <TextBlock Text="Gestion des préparations" Margin="0,6,0,0" FontSize="13" Foreground="#B8C4D4" HorizontalAlignment="Center" />
+                <TextBlock Text="Retrouvez vos commandes, suivez les stocks et gérez les demandes de palettes depuis un seul espace."
+                           MaxWidth="360"
+                           Margin="0,20,0,0"
+                           FontSize="14"
+                           LineHeight="22"
+                           Foreground="#D2D9E3"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap" />
             </StackPanel>
         </Border>
+
+        <Grid Grid.Column="1" Margin="56,44">
+            <StackPanel Width="360" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="Bienvenue" FontSize="30" FontWeight="Bold" Foreground="#1F2A37" />
+                <TextBlock Text="Connectez-vous pour accéder à votre espace." Margin="0,8,0,34" FontSize="14" Foreground="#637083" TextWrapping="Wrap" />
+
+                <TextBlock Text="Identifiant" Margin="0,0,0,8" FontSize="13" FontWeight="SemiBold" Foreground="#45545B" />
+                <TextBox x:Name="LoginTextBox" Style="{StaticResource FieldInputStyle}" AutomationProperties.Name="Identifiant" />
+
+                <TextBlock Text="Mot de passe" Margin="0,22,0,8" FontSize="13" FontWeight="SemiBold" Foreground="#45545B" />
+                <PasswordBox x:Name="PasswordInput" Style="{StaticResource FieldInputStyle}" AutomationProperties.Name="Mot de passe" />
+
+                <Button Content="Se connecter" Click="LoginButton_Click" IsDefault="True" Height="48" Margin="0,30,0,0" Style="{StaticResource PrimaryButtonStyle}" />
+                <TextBlock x:Name="StatusText" Margin="0,16,0,0" FontSize="13" Foreground="#A94E55" TextWrapping="Wrap" Visibility="Collapsed" />
+                <TextBlock Text="En vous connectant, vous accédez aux outils associés à votre rôle." Margin="0,28,0,0" FontSize="11" Foreground="#7D898D" TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

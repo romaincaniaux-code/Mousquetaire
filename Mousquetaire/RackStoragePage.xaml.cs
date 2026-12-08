@@ -195,7 +195,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         if (ProductSearchTextBox.Text == SearchPlaceholder)
         {
             ProductSearchTextBox.Text = string.Empty;
-            ProductSearchTextBox.Foreground = new SolidColorBrush(Color.FromRgb(31, 41, 55));
+            ProductSearchTextBox.Foreground = new SolidColorBrush(Color.FromRgb(37, 52, 59));
         }
     }
 
@@ -204,7 +204,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         if (string.IsNullOrWhiteSpace(ProductSearchTextBox.Text))
         {
             ProductSearchTextBox.Text = SearchPlaceholder;
-            ProductSearchTextBox.Foreground = new SolidColorBrush(Color.FromRgb(156, 163, 175));
+            ProductSearchTextBox.Foreground = new SolidColorBrush(Color.FromRgb(154, 164, 165));
         }
     }
 

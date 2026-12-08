@@ -113,7 +113,6 @@ public partial class PreparationCommandePage : Page
 
             string statut = lignes.Count == 0 ? "—" : FormaterStatut(lignes[0].StatutPreparation);
             StatutPreparationText.Text = statut;
-            StatutBadgeText.Text = statut;
             int palettesPicking = palettes.Count(palette => palette.Etage == 0);
             int palettesReserve = palettes.Count(palette => palette.Etage > 0);
             StatusText.Text = lignes.Count == 0
