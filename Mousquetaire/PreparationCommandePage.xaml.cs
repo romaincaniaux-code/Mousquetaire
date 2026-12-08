@@ -1,10 +1,16 @@
+using Microsoft.Data.SqlClient;
+using Mousquetaire.Data;
+using Mousquetaire.Models;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+<<<<<<< HEAD
 using Microsoft.Data.SqlClient;
 using Mousquetaire.Class;
 using Mousquetaire.Data;
+=======
+>>>>>>> hotfix/ImportationCSV
 
 namespace Mousquetaire;
 
@@ -258,7 +264,7 @@ public partial class PreparationCommandePage : Page
             "AAssigner" or "Assignee" => "À préparer",
             "EnCours" => "En cours",
             "Terminee" => "Terminée",
-            var valeur => valeur
+            _ => statut
         };
     }
 

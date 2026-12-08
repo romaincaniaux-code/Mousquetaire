@@ -37,6 +37,12 @@ public sealed class LigneCommandeDetail
     public bool PeutEtrePrelevee => !EstPrelevee;
 
     public string Etat => EstPrelevee
+<<<<<<< HEAD
         ? "Préparé"
         : QuantitePicking > 0 ? "Stock en picking" : "À réapprovisionner";
 }
+=======
+        ? "Prélevé"
+        : PeutEtrePrelevee ? "Disponible en picking" : "Stock insuffisant";
+}
+>>>>>>> hotfix/ImportationCSV

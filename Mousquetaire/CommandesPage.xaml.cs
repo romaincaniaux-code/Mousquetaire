@@ -1,10 +1,18 @@
+using Microsoft.Data.SqlClient;
+using Mousquetaire.Data;
+using Mousquetaire.Models;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+<<<<<<< HEAD
 using Microsoft.Data.SqlClient;
 using Mousquetaire.Class;
 using Mousquetaire.Data;
+=======
+using System.Windows.Media;
+using System.Windows.Threading;
+>>>>>>> hotfix/ImportationCSV
 
 namespace Mousquetaire;
 
@@ -302,9 +310,10 @@ public partial class CommandesPage : Page
             "EnCours" => "En cours",
             "Importee" => "Importée",
             "Terminee" => "Terminée",
-            var valeur => valeur
+            _ => statut
         };
     }
+<<<<<<< HEAD
 }
 
 public sealed class ZonePreparationResume
@@ -317,3 +326,6 @@ public sealed class ZonePreparationResume
 
     public string ResumeQuantites { get; init; } = string.Empty;
 }
+=======
+}
+>>>>>>> hotfix/ImportationCSV
