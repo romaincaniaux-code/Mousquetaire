@@ -6,6 +6,9 @@
         MinHeight="620" MinWidth="900"
         WindowStartupLocation="CenterScreen"
         Background="#F3F5F9">
+    <Window.Icon>
+        <BitmapImage UriSource="pack://application:,,,/Mousquetaire;component/Assets/LogoPrepOrder.png" />
+    </Window.Icon>
     <Window.Resources>
         <Style x:Key="FieldInputStyle" TargetType="Control">
             <Setter Property="Height" Value="48" />
@@ -31,11 +34,10 @@
 
         <Border Grid.Column="0" Background="#1F2A37">
             <StackPanel Margin="56" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <Border Width="54" Height="54" HorizontalAlignment="Center" CornerRadius="15" Background="#D94853">
-                    <TextBlock Text="P" Foreground="#FFD45A" FontSize="29" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Border Width="220" Height="220" HorizontalAlignment="Center" CornerRadius="12" Background="White" Padding="10">
+                    <Image Source="pack://application:,,,/Mousquetaire;component/Assets/LogoPrepOrder.png" Stretch="Uniform" AutomationProperties.Name="Logo Prep'Order" />
                 </Border>
-                <TextBlock Text="Prep’Order" Margin="0,18,0,0" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" />
-                <TextBlock Text="Gestion des préparations" Margin="0,6,0,0" FontSize="13" Foreground="#B8C4D4" HorizontalAlignment="Center" />
+                <TextBlock Text="Gestion des préparations" Margin="0,18,0,0" FontSize="13" Foreground="#B8C4D4" HorizontalAlignment="Center" />
                 <TextBlock Text="Retrouvez vos commandes, suivez les stocks et gérez les demandes de palettes depuis un seul espace."
                            MaxWidth="360"
                            Margin="0,20,0,0"

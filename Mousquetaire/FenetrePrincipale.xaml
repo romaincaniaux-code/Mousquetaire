@@ -10,14 +10,7 @@
     Background="#F3F5F9"
     WindowStartupLocation="CenterScreen">
     <Window.Icon>
-        <DrawingImage>
-            <DrawingImage.Drawing>
-                <DrawingGroup>
-                    <GeometryDrawing Brush="#D94853" Geometry="M1,1 H15 V15 H1 Z" />
-                    <GeometryDrawing Brush="White" Geometry="M4,3 H9 C11,3 12,4 12,6 C12,8 11,9 9,9 H6 V13 H4 Z M6,5 V7 H9 C9.7,7 10,6.7 10,6 C10,5.3 9.7,5 9,5 Z" />
-                </DrawingGroup>
-            </DrawingImage.Drawing>
-        </DrawingImage>
+        <BitmapImage UriSource="pack://application:,,,/Mousquetaire;component/Assets/LogoPrepOrder.png" />
     </Window.Icon>
     <DockPanel LastChildFill="True">
         <Border Padding="24,13" Background="White" BorderBrush="#E4E8EF" BorderThickness="0,0,0,1" DockPanel.Dock="Top">
@@ -28,8 +21,8 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="40" Height="40" CornerRadius="11" Background="#D94853">
-                        <TextBlock Text="P" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="22" FontWeight="Bold" Foreground="#FFD45A" />
+                    <Border Width="40" Height="40" CornerRadius="11" Background="White" BorderBrush="#E4E8EF" BorderThickness="1" Padding="2">
+                        <Image Source="pack://application:,,,/Mousquetaire;component/Assets/LogoPrepOrder.png" Stretch="Uniform" AutomationProperties.Name="Logo Prep'Order" />
                     </Border>
                     <StackPanel Margin="12,0,28,0" VerticalAlignment="Center">
                         <TextBlock Text="Prep’Order" FontSize="18" FontWeight="Bold" Foreground="#1F2A37" />
@@ -50,11 +43,16 @@
                 Visibility="Collapsed" />
             <MenuItem
                 x:Name="ResponsableCommandesMenu"
-                    Header="Commandes"
-                    Visibility="Collapsed">
+                Header="Commandes"
+                Visibility="Collapsed">
                     <MenuItem Click="SuiviCommandes_Click" Header="Suivi des commandes" />
                     <MenuItem Click="ImporterCommandes_Click" Header="Importer des commandes CSV" />
                 </MenuItem>
+                <MenuItem
+                    x:Name="ResponsableUtilisateursMenu"
+                    Click="GestionUtilisateurs_Click"
+                    Header="Utilisateurs"
+                    Visibility="Collapsed" />
                 <MenuItem
                     x:Name="PreparateurCommandesMenu"
                 Click="MesCommandes_Click"
