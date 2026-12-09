@@ -24,7 +24,6 @@ public partial class ImportationCommandesPage : Page
     public ImportationCommandesPage()
     {
         InitializeComponent();
-        Loaded += (_, _) => ChargerPreparateurs();
     }
 
     public ImportationCommandesPage(string cheminCsv) : this()
@@ -95,42 +94,6 @@ public partial class ImportationCommandesPage : Page
         LiquideResumeText.Text = Resume("Liquide");
     }
 
-    private void ChargerPreparateurs()
-    {
-        try
-        {
-            using SqlConnection connexion =
-                new SqlConnection(DatabaseConfiguration.ConnectionString);
-            using SqlCommand commande = new SqlCommand(
-                "dbo.ListerPreparateursImport", connexion)
-            {
-                CommandType = CommandType.StoredProcedure
-            };
-
-            DataTable table = new DataTable();
-            using SqlDataAdapter adaptateur = new SqlDataAdapter(commande);
-            adaptateur.Fill(table);
-
-            RemplirListe(PreparateurSecCombo, table, "Sec");
-            RemplirListe(PreparateurDphCombo, table, "DPH");
-            RemplirListe(PreparateurLiquideCombo, table, "Liquide");
-
-            PreparateursDisponiblesText.Text =
-                $"{table.Rows.Count} préparateur(s) disponible(s)";
-        }
-        catch (SqlException ex)
-        {
-            ErreurText.Text = $"Erreur SQL {ex.Number} : {ex.Message}";
-        }
-    }
-
-    private static void RemplirListe(ComboBox liste, DataTable table, string zone)
-    {
-        liste.ItemsSource = new DataView(table) { RowFilter = $"Zone = '{zone}'" };
-        liste.DisplayMemberPath = "Nom";
-        liste.SelectedValuePath = "idUtilisateur";
-    }
-
     private async void Valider_Click(object sender, RoutedEventArgs e)
     {
         ErreurText.Text = "";
@@ -139,21 +102,6 @@ public partial class ImportationCommandesPage : Page
         {
             ErreurText.Text = "Aucune ligne valide à importer.";
             return;
-        }
-
-        int? sec = IdSelectionne(PreparateurSecCombo);
-        int? dph = IdSelectionne(PreparateurDphCombo);
-        int? liquide = IdSelectionne(PreparateurLiquideCombo);
-
-        foreach (string zone in lignes.Select(x => x.Zone).Distinct())
-        {
-            if ((zone == "Sec" && sec is null) ||
-                (zone == "DPH" && dph is null) ||
-                (zone == "Liquide" && liquide is null))
-            {
-                ErreurText.Text = $"Choisis un préparateur pour la zone {zone}.";
-                return;
-            }
         }
 
         DataTable table = new DataTable();
@@ -179,13 +127,6 @@ public partial class ImportationCommandesPage : Page
             paramLignes.TypeName = "dbo.LigneImportCommande";
             paramLignes.Value = table;
 
-            commande.Parameters.Add("@IdPreparateurSec", SqlDbType.Int).Value =
-                (object?)sec ?? DBNull.Value;
-            commande.Parameters.Add("@IdPreparateurDph", SqlDbType.Int).Value =
-                (object?)dph ?? DBNull.Value;
-            commande.Parameters.Add("@IdPreparateurLiquide", SqlDbType.Int).Value =
-                (object?)liquide ?? DBNull.Value;
-
             await connexion.OpenAsync();
             object? idCommande = await commande.ExecuteScalarAsync();
 
@@ -199,11 +140,6 @@ public partial class ImportationCommandesPage : Page
         {
             ErreurText.Text = $"Erreur SQL {ex.Number} : {ex.Message}";
         }
-    }
-
-    private static int? IdSelectionne(ComboBox liste)
-    {
-        return liste.SelectedValue is int id ? id : null;
     }
 
     private void ImporterCsv_Click(object sender, RoutedEventArgs e)
@@ -222,11 +158,4 @@ public partial class ImportationCommandesPage : Page
         }
     }
 
-    private void Preparateur_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        ValiderAssignationButton.IsEnabled =
-            PreparateurSecCombo.SelectedValue is int &&
-            PreparateurDphCombo.SelectedValue is int &&
-            PreparateurLiquideCombo.SelectedValue is int;
-    }
 }

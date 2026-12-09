@@ -1,16 +1,11 @@
-<<<<<<< HEAD
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Data.SqlClient;
+using Microsoft.Win32;
 using Mousquetaire.Class;
 using Mousquetaire.Data;
 using Mousquetaire.Services;
-=======
-using Microsoft.Win32;
-using Mousquetaire.Models;
-using System.Windows;
->>>>>>> hotfix/ImportationCSV
 
 namespace Mousquetaire;
 
@@ -66,36 +61,12 @@ public partial class FenetrePrincipale : Window
         ResponsableCommandesMenu.Visibility = utilisateur.IdRole == ResponsableRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
-<<<<<<< HEAD
         PreparateurCommandesMenu.Visibility = utilisateur.IdRole == PreparateurRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
         CaristeDemandesMenu.Visibility = utilisateur.IdRole == CaristeRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
-=======
-
-        ResponsableUtilisateursMenu.Visibility = utilisateur.IdRole == ResponsableRoleId
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        PreparateurCommandesMenu.Visibility = utilisateur.IdRole == PreparateurRoleId
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        PreparateurReapproMenu.Visibility = utilisateur.IdRole == PreparateurRoleId
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        CaristeDemandesMenu.Visibility = utilisateur.IdRole == CaristeRoleId
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        CaristePickingMenu.Visibility = utilisateur.IdRole == CaristeRoleId
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
->>>>>>> hotfix/ImportationCSV
         CaristeStockageMenu.Visibility = utilisateur.IdRole == CaristeRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -138,7 +109,6 @@ public partial class FenetrePrincipale : Window
         AfficherTableauDeBord();
     }
 
-<<<<<<< HEAD
     private void StockageHauteur_Click(object sender, RoutedEventArgs e)
     {
         ContentFrame.Navigate(new RackStoragePage());
@@ -254,7 +224,7 @@ public partial class FenetrePrincipale : Window
     {
         demandesTimer.Stop();
     }
-=======
+
     private void ImporterCommandes_Click(object sender, RoutedEventArgs e)
     {
         OpenFileDialog dialogue = new OpenFileDialog
@@ -270,42 +240,6 @@ public partial class FenetrePrincipale : Window
             ContentFrame.Navigate(new ImportationCommandesPage(dialogue.FileName));
         }
     }
-
-    private void CommandesImportees_Click(object sender, RoutedEventArgs e)
-    {
-        ContentFrame.Navigate(new CommandesPage(estResponsable: true));
-    }
-
-    private void RepartitionCommandes_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void AssignerPreparateurs_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void ComptesUtilisateurs_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void RolesEtZones_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void DemanderPalette_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void PalettesDisponibles_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void ListeDemandes_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void DetailsDemande_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void ConfirmerDeplacement_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
-
-    private void EtatRacks_Click(object sender, RoutedEventArgs e)
-        => ContentFrame.Content = null;
->>>>>>> hotfix/ImportationCSV
 
     private void LogoutMenu_Click(object sender, RoutedEventArgs e)
     {
