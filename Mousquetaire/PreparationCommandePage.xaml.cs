@@ -1,16 +1,10 @@
 using Microsoft.Data.SqlClient;
+using Mousquetaire.Class;
 using Mousquetaire.Data;
-using Mousquetaire.Models;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
-<<<<<<< HEAD
-using Microsoft.Data.SqlClient;
-using Mousquetaire.Class;
-using Mousquetaire.Data;
-=======
->>>>>>> hotfix/ImportationCSV
 
 namespace Mousquetaire;
 

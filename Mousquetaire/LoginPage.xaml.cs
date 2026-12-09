@@ -1,14 +1,7 @@
-<<<<<<<< HEAD:Mousquetaire/LoginPage.xaml.cs
 ﻿using System.Windows;
 using Microsoft.Data.SqlClient;
 using Mousquetaire.Class;
 using Mousquetaire.Data;
-========
-﻿using Microsoft.Data.SqlClient;
-using Mousquetaire.Data;
-using Mousquetaire.Models;
-using System.Windows;
->>>>>>>> hotfix/ImportationCSV:Mousquetaire/Interface Responsable.xaml.cs
 
 namespace Mousquetaire
 {

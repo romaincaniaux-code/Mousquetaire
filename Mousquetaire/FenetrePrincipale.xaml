@@ -50,12 +50,13 @@
                 Visibility="Collapsed" />
             <MenuItem
                 x:Name="ResponsableCommandesMenu"
-                Header="Commandes"
-                Visibility="Collapsed">
-                <MenuItem Click="SuiviCommandes_Click" Header="Suivi des commandes" />
-            </MenuItem>
-            <MenuItem
-                x:Name="PreparateurCommandesMenu"
+                    Header="Commandes"
+                    Visibility="Collapsed">
+                    <MenuItem Click="SuiviCommandes_Click" Header="Suivi des commandes" />
+                    <MenuItem Click="ImporterCommandes_Click" Header="Importer des commandes CSV" />
+                </MenuItem>
+                <MenuItem
+                    x:Name="PreparateurCommandesMenu"
                 Click="MesCommandes_Click"
                 Header="Mes commandes"
                 Visibility="Collapsed" />
