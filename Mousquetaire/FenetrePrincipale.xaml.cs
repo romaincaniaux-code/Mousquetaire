@@ -61,6 +61,9 @@ public partial class FenetrePrincipale : Window
         ResponsableCommandesMenu.Visibility = utilisateur.IdRole == ResponsableRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
+        ResponsableUtilisateursMenu.Visibility = utilisateur.IdRole == ResponsableRoleId
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         PreparateurCommandesMenu.Visibility = utilisateur.IdRole == PreparateurRoleId
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -238,6 +241,14 @@ public partial class FenetrePrincipale : Window
         if (dialogue.ShowDialog(this) == true)
         {
             ContentFrame.Navigate(new ImportationCommandesPage(dialogue.FileName));
+        }
+    }
+
+    private void GestionUtilisateurs_Click(object sender, RoutedEventArgs e)
+    {
+        if (utilisateur.IdRole == ResponsableRoleId)
+        {
+            ContentFrame.Navigate(new GestionUtilisateursPage(utilisateur));
         }
     }
 
