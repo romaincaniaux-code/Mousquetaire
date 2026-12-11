@@ -1,0 +1,19 @@
+USE [PrepOrder]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[ListerAlleesRack]
+	@idZone INT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT DISTINCT e.allee
+	FROM dbo.Emplacement AS e
+	WHERE e.idZone = @idZone
+	ORDER BY e.allee;
+END;
+GO

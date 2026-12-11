@@ -1,0 +1,172 @@
+<Page x:Class="Mousquetaire.GestionUtilisateursPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Gestion des utilisateurs"
+      Background="#F3F5F9">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,16">
+            <Button x:Name="NewUserButton"
+                    DockPanel.Dock="Right"
+                    Content="Nouvel utilisateur"
+                    Click="NouvelUtilisateur_Click" />
+            <StackPanel>
+                <TextBlock Text="Gestion des utilisateurs" FontSize="22" FontWeight="Bold" />
+                <TextBlock Text="Consultez et gérez les comptes de l’application." Margin="0,4,0,0" Foreground="#637083" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.1*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="1*" MinWidth="310" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Padding="16" Background="White" BorderBrush="#E1E6EF" BorderThickness="1" CornerRadius="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Comptes utilisateurs" FontSize="16" FontWeight="SemiBold" />
+                    <TextBox x:Name="RechercheTextBox"
+                             Grid.Row="1"
+                             Margin="0,10,0,12"
+                             MinHeight="36"
+                             ToolTip="Rechercher par nom, identifiant, rôle, zone ou statut"
+                             TextChanged="RechercheTextBox_TextChanged" />
+                    <DataGrid x:Name="UtilisateursDataGrid"
+                              Grid.Row="2"
+                              AutoGenerateColumns="False"
+                              AlternationCount="2"
+                              AlternatingRowBackground="#FAFBFD"
+                              Background="White"
+                              BorderBrush="#E1E6EF"
+                              BorderThickness="1"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserReorderColumns="False"
+                              CanUserResizeRows="False"
+                              Foreground="{StaticResource InkBrush}"
+                              GridLinesVisibility="None"
+                              HeadersVisibility="Column"
+                              IsReadOnly="True"
+                              RowHeaderWidth="0"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              SelectionChanged="UtilisateursDataGrid_SelectionChanged">
+                        <DataGrid.Resources>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Height" Value="40" />
+                                <Setter Property="Padding" Value="10,0" />
+                                <Setter Property="Background" Value="#F2F5F9" />
+                                <Setter Property="Foreground" Value="#526174" />
+                                <Setter Property="FontFamily" Value="Segoe UI" />
+                                <Setter Property="FontSize" Value="11" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="BorderBrush" Value="#E1E6EF" />
+                                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                            </Style>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="Height" Value="40" />
+                                <Setter Property="Background" Value="White" />
+                                <Setter Property="BorderBrush" Value="#E1E6EF" />
+                                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                <Style.Triggers>
+                                    <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                        <Setter Property="Background" Value="#FAFBFD" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F2F5FA" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#FCEAEC" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Padding" Value="10,6" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#FCEAEC" />
+                                        <Setter Property="Foreground" Value="#1F2A37" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Resources>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding NomComplet}" Width="1.5*" />
+                            <DataGridTextColumn Header="Identifiant" Binding="{Binding Login}" Width="1.1*" />
+                            <DataGridTextColumn Header="Rôle" Binding="{Binding LibelleRole}" Width="1*" />
+                            <DataGridTextColumn Header="Zone" Binding="{Binding LibelleZone}" Width="0.8*" />
+                            <DataGridTextColumn Header="Statut" Binding="{Binding LibelleStatut}" Width="0.8*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Padding="18" Background="White" BorderBrush="#E1E6EF" BorderThickness="1" CornerRadius="10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="FormTitleText" Text="Nouvel utilisateur" FontSize="16" FontWeight="SemiBold" />
+
+                        <TextBlock Text="Nom" Margin="0,16,0,5" FontSize="12" Foreground="#637083" />
+                        <TextBox x:Name="NomTextBox" MaxLength="100" />
+
+                        <TextBlock Text="Prénom" Margin="0,12,0,5" FontSize="12" Foreground="#637083" />
+                        <TextBox x:Name="PrenomTextBox" MaxLength="100" />
+
+                        <TextBlock Text="Identifiant" Margin="0,12,0,5" FontSize="12" Foreground="#637083" />
+                        <TextBox x:Name="LoginTextBox" MaxLength="50" />
+
+                        <TextBlock Text="Mot de passe" Margin="0,12,0,5" FontSize="12" Foreground="#637083" />
+                        <PasswordBox x:Name="MotDePasseBox" MaxLength="100" />
+                        <TextBlock x:Name="MotDePasseAideText"
+                                   Margin="0,4,0,0"
+                                   Text="Requis pour un nouvel utilisateur. Laisser vide pour conserver le mot de passe existant."
+                                   FontSize="11"
+                                   Foreground="#637083"
+                                   TextWrapping="Wrap" />
+
+                        <TextBlock Text="Rôle" Margin="0,12,0,5" FontSize="12" Foreground="#637083" />
+                        <ComboBox x:Name="RoleComboBox"
+                                  DisplayMemberPath="Libelle"
+                                  SelectedValuePath="Id"
+                                  SelectionChanged="RoleComboBox_SelectionChanged" />
+
+                        <StackPanel x:Name="ZonePanel">
+                            <TextBlock Text="Zone de préparation" Margin="0,12,0,5" FontSize="12" Foreground="#637083" />
+                            <ComboBox x:Name="ZoneComboBox" DisplayMemberPath="Libelle" SelectedValuePath="Id" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,18,0,0" Orientation="Horizontal">
+                            <Button x:Name="EnregistrerButton" Content="Créer" Click="Enregistrer_Click" />
+                            <Button Content="Annuler" Margin="8,0,0,0" Background="#EEF1F5" Foreground="#1F2A37" Click="Annuler_Click" />
+                            <Button x:Name="SupprimerButton"
+                                    Margin="8,0,0,0"
+                                    Content="Supprimer"
+                                    Background="#B4232D"
+                                    Click="Supprimer_Click"
+                                    Visibility="Collapsed" />
+                        </StackPanel>
+                        <TextBlock x:Name="StatutText"
+                                   Margin="0,12,0,0"
+                                   Foreground="#A94E55"
+                                   TextWrapping="Wrap"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>
