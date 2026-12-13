@@ -20,6 +20,7 @@ public partial class PreparationCommandePage : Page
         this.idCommande = idCommande;
         this.idZone = idZone;
         this.idPreparateur = idPreparateur;
+        // Mise à jour du titre de la page avec l'identifiant de la commande (D4 -> Décimal de longueur 4 : 12 devient 0012)
         TitreText.Text = $"Préparation CMD-{idCommande:D4}";
         Loaded += PreparationCommandePage_Loaded;
     }
@@ -35,6 +36,7 @@ public partial class PreparationCommandePage : Page
 
         try
         {
+            // Appel de la procédure stockée pour récupérer les lignes de commande et les palettes disponibles
             IReadOnlyList<LigneCommandeDetail> lignes = await StoredProcedureExecutor.QueryListAsync(
                 "dbo.ListerLignesCommande",
                 reader => new LigneCommandeDetail
@@ -101,7 +103,7 @@ public partial class PreparationCommandePage : Page
                 .ToList();
             if (lignes.Count > 0)
             {
-                TitreText.Text = $"Préparation CMD-{idCommande:D4} · {lignes[0].Magasin} · Zone {lignes[0].Zone}";
+                TitreText.Text = $"Préparation CMD-{idCommande:D4} | {lignes[0].Magasin} | Zone {lignes[0].Zone}";
             }
 
             int quantiteTotale = lignes.Sum(ligne => ligne.Quantite);
@@ -129,6 +131,7 @@ public partial class PreparationCommandePage : Page
 
     private async void PreleverProduit_Click(object sender, RoutedEventArgs e)
     {
+        // Vérification que l'événement provient d'un CheckBox et que la ligne de commande associée est valide
         if (sender is not CheckBox { DataContext: LigneCommandeDetail ligne, IsChecked: true } checkBox)
         {
             return;
@@ -139,6 +142,7 @@ public partial class PreparationCommandePage : Page
 
         try
         {
+            // Vérification que l'identifiant du préparateur connecté est disponible
             if (!idPreparateur.HasValue)
             {
                 throw new InvalidOperationException("L’identifiant du préparateur connecté est indisponible.");
@@ -187,30 +191,34 @@ public partial class PreparationCommandePage : Page
         }
     }
 
+    // Gestionnaire d'événement pour le changement de taille du ListView, afin d'ajuster la largeur de la colonne flexible
     private void Tableau_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (sender is not ListView listView)
         {
             return;
         }
-
+        // Utilisation de Dispatcher.BeginInvoke pour s'assurer que l'ajustement de la colonne se fait après le rendu du ListView
         Dispatcher.BeginInvoke(new Action(() => AjusterColonneFlexible(listView)), DispatcherPriority.Loaded);
     }
 
+    // Ajuste la colonne principale pour qu'elle occupe l'espace restant dans le tableau.
     private void AjusterColonneFlexible(ListView listView)
     {
         if (listView.View is not GridView gridView)
         {
             return;
         }
-
+        
+        // La colonne Produit est flexible dans le tableau des produits ; la deuxième colonne l'est dans les tableaux de palettes.
         int colonneFlexible = ReferenceEquals(listView, ProduitsListView) ? 2 : 1;
         double largeurMinimum = colonneFlexible == 2 ? 180 : 115;
         if (gridView.Columns.Count <= colonneFlexible)
         {
             return;
         }
-
+        
+        // Utilise la largeur visible du contenu, sans compter la barre de défilement.
         ScrollViewer? scrollViewer = TrouverEnfantVisuel<ScrollViewer>(listView);
         double largeurDisponible = scrollViewer?.ViewportWidth ?? listView.ActualWidth;
         if (largeurDisponible <= 0)
@@ -218,6 +226,7 @@ public partial class PreparationCommandePage : Page
             return;
         }
 
+        // Calcule l'espace déjà utilisé par toutes les autres colonnes.
         double largeurAutresColonnes = 0;
         for (int index = 0; index < gridView.Columns.Count; index++)
         {
@@ -227,9 +236,11 @@ public partial class PreparationCommandePage : Page
             }
         }
 
+        // Garde une largeur minimale pour la colonne, même si le tableau est étroit.
         gridView.Columns[colonneFlexible].Width = Math.Max(largeurMinimum, largeurDisponible - largeurAutresColonnes);
     }
 
+    // Recherche récursivement dans l'arbre visuel, car le ScrollViewer est créé par le modèle du ListView.
     private static T? TrouverEnfantVisuel<T>(DependencyObject parent) where T : DependencyObject
     {
         int nombreEnfants = VisualTreeHelper.GetChildrenCount(parent);

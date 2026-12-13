@@ -14,6 +14,7 @@ public partial class GestionUtilisateursPage : Page
     private const int ResponsableRoleId = 1;
     private const int PreparateurRoleId = 3;
 
+    // Informations nécessaires pour gérer les comptes et suivre l'état du formulaire.
     private readonly Utilisateur utilisateurConnecte;
     private readonly GestionUtilisateursService service = new();
     private readonly ObservableCollection<UtilisateurGestion> utilisateurs = new();
@@ -23,6 +24,7 @@ public partial class GestionUtilisateursPage : Page
 
     public GestionUtilisateursPage(Utilisateur utilisateurConnecte)
     {
+        // Vérification du rôle de l'utilisateur connecté pour s'assurer qu'il est un responsable
         if (utilisateurConnecte.IdRole != ResponsableRoleId)
         {
             throw new UnauthorizedAccessException("Seul un responsable peut gérer les comptes utilisateurs.");
@@ -39,6 +41,7 @@ public partial class GestionUtilisateursPage : Page
 
     private async void Page_Loaded(object sender, RoutedEventArgs e)
     {
+        // Chargement initial des données des utilisateurs, rôles et zones sans bloquer l'interface utilisateur
         await ChargerDonneesAsync();
     }
 
@@ -47,11 +50,12 @@ public partial class GestionUtilisateursPage : Page
         try
         {
             Task<IReadOnlyList<UtilisateurGestion>> tacheUtilisateurs = service.ListerUtilisateursAsync();
-            Task<IReadOnlyList<OptionGestionUtilisateur>> tacheRoles = service.ListerRolesAsync();
-            Task<IReadOnlyList<OptionGestionUtilisateur>> tacheZones = service.ListerZonesAsync();
-            await Task.WhenAll(tacheUtilisateurs, tacheRoles, tacheZones);
+                Task<IReadOnlyList<OptionGestionUtilisateur>> tacheRoles = service.ListerRolesAsync();
+                Task<IReadOnlyList<OptionGestionUtilisateur>> tacheZones = service.ListerZonesAsync();
+                // Charge les trois listes en parallèle avant de mettre à jour l'interface.
+                await Task.WhenAll(tacheUtilisateurs, tacheRoles, tacheZones);
 
-            utilisateurs.Clear();
+                utilisateurs.Clear();
             foreach (UtilisateurGestion utilisateur in tacheUtilisateurs.Result)
             {
                 utilisateurs.Add(utilisateur);
@@ -78,6 +82,7 @@ public partial class GestionUtilisateursPage : Page
         }
     }
 
+    // Ne conserve que les utilisateurs dont les informations correspondent à la recherche.
     private bool FiltrerUtilisateur(object item)
     {
         if (item is not UtilisateurGestion utilisateur)
@@ -116,6 +121,7 @@ public partial class GestionUtilisateursPage : Page
         InitialiserCreation();
     }
 
+    // Vide le formulaire et le prépare pour la création d'un nouveau compte.
     private void InitialiserCreation()
     {
         idUtilisateurModifie = null;
@@ -136,6 +142,7 @@ public partial class GestionUtilisateursPage : Page
         EffacerStatut();
     }
 
+    // Remplit le formulaire avec les informations du compte sélectionné pour le modifier.
     private void ChargerUtilisateurDansFormulaire(UtilisateurGestion utilisateur)
     {
         idUtilisateurModifie = utilisateur.IdUtilisateur;
@@ -159,6 +166,7 @@ public partial class GestionUtilisateursPage : Page
         EffacerStatut();
     }
 
+    // La zone n'est requise et affichée que pour un utilisateur ayant le rôle préparateur.
     private void RoleComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (RoleComboBox.SelectedItem is OptionGestionUtilisateur role && role.Id == PreparateurRoleId)
@@ -175,6 +183,7 @@ public partial class GestionUtilisateursPage : Page
         }
     }
 
+    // Vérifie les champs du formulaire, puis crée ou met à jour le compte.
     private async void Enregistrer_Click(object sender, RoutedEventArgs e)
     {
         string nom = NomTextBox.Text.Trim();
@@ -253,6 +262,7 @@ public partial class GestionUtilisateursPage : Page
         }
     }
 
+    // Demande confirmation avant de supprimer le compte sélectionné.
     private async void Supprimer_Click(object sender, RoutedEventArgs e)
     {
         if (idUtilisateurModifie is not int idUtilisateur || idUtilisateur == utilisateurConnecte.IdUtilisateur)
@@ -285,6 +295,7 @@ public partial class GestionUtilisateursPage : Page
         }
     }
 
+    // Affiche un message de succès ou d'erreur sous le formulaire.
     private void AfficherStatut(string message, bool estErreur = true)
     {
         StatutText.Text = message;

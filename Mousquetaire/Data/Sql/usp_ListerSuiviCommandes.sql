@@ -6,9 +6,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[ListerSuiviCommandes]
-	@statut    NVARCHAR(20) = NULL,
-	@idMagasin INT          = NULL,
-	@idZone    INT          = NULL
+	@idZone INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -37,9 +35,7 @@ BEGIN
 	INNER JOIN dbo.Produit AS p
 		ON p.idProduit = l.idProduit
 	   AND p.idZone = pr.idZone
-	WHERE (@statut IS NULL OR c.statut = @statut)
-	  AND (@idMagasin IS NULL OR c.idMagasin = @idMagasin)
-	  AND (@idZone IS NULL OR pr.idZone = @idZone)
+	WHERE (@idZone IS NULL OR pr.idZone = @idZone)
 	GROUP BY c.idCommande,
 			 c.dateImport,
 			 c.statut,

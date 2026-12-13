@@ -11,6 +11,7 @@ namespace Mousquetaire;
 
 public sealed class LigneImport
 {
+    // Propriétés représentant les informations d'une ligne de commande importée
     public string CleProduit { get; init; } = "";
     public string Produit { get; init; } = "";
     public int Quantite { get; init; }
@@ -19,6 +20,7 @@ public sealed class LigneImport
 
 public partial class ImportationCommandesPage : Page
 {
+    // Liste des lignes de commande importées depuis le fichier CSV
     private readonly List<LigneImport> lignes = new();
 
     public ImportationCommandesPage()
@@ -30,12 +32,15 @@ public partial class ImportationCommandesPage : Page
     {
         FichierText.Text = Path.GetFileName(cheminCsv);
 
+        // Lecture du fichier CSV et traitement des lignes pour créer des objets LigneImport
         try
         {
+            // Lecture de toutes les lignes du fichier CSV
             string[] lignesCsv = File.ReadAllLines(cheminCsv);
 
             for (int i = 1; i < lignesCsv.Length; i++)
             {
+                // Ignorer les lignes vides
                 if (string.IsNullOrWhiteSpace(lignesCsv[i]))
                     continue;
 
@@ -48,6 +53,7 @@ public partial class ImportationCommandesPage : Page
                     throw new FormatException($"La ligne {i + 1} du CSV est invalide.");
                 }
 
+                // Conversion de la zone en majuscules pour correspondre aux valeurs attendues
                 string zone = colonnes[3].Trim().ToUpperInvariant() switch
                 {
                     "SEC" => "Sec",
@@ -57,6 +63,7 @@ public partial class ImportationCommandesPage : Page
                         $"Zone inconnue à la ligne {i + 1} du CSV.")
                 };
 
+                // Création d'un objet LigneImport avec les données extraites de la ligne CSV
                 lignes.Add(new LigneImport
                 {
                     CleProduit = colonnes[0].Trim(),
@@ -84,6 +91,7 @@ public partial class ImportationCommandesPage : Page
     {
         string Resume(string zone)
         {
+            // Filtrer les lignes par zone et calculer le nombre de produits et la somme des quantités pour cette zone
             List<LigneImport> produits = lignes.Where(x => x.Zone == zone).ToList();
             return $"{zone} — {produits.Count} produits · " +
                    $"{produits.Sum(x => x.Quantite)} unités";
@@ -109,11 +117,14 @@ public partial class ImportationCommandesPage : Page
         table.Columns.Add("Quantite", typeof(int));
         table.Columns.Add("Zone", typeof(string));
 
+        // Remplissage de la DataTable avec les lignes importées pour l'insertion dans la base de données   
         foreach (LigneImport ligne in lignes)
             table.Rows.Add(ligne.Produit, ligne.Quantite, ligne.Zone);
 
         try
         {
+            // TODO : Utiliser StoredProcedureExecutor.QueryListAsync pour exécuter la procédure stockée d'importation de commande
+
             await using SqlConnection connexion =
                 new SqlConnection(DatabaseConfiguration.ConnectionString);
             await using SqlCommand commande =
@@ -144,6 +155,7 @@ public partial class ImportationCommandesPage : Page
 
     private void ImporterCsv_Click(object sender, RoutedEventArgs e)
     {
+        // Ouvrir un dialogue pour sélectionner un fichier CSV à importer
         OpenFileDialog dialogue = new OpenFileDialog
         {
             Title = "Sélectionner un fichier CSV",

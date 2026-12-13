@@ -14,6 +14,7 @@ namespace Mousquetaire
 
         private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
+            // Vérification que les champs d'identifiant et de mot de passe ne sont pas vides
             if (string.IsNullOrWhiteSpace(LoginTextBox.Text) || string.IsNullOrWhiteSpace(PasswordInput.Password))
             {
                 AfficherStatut("Veuillez renseigner votre identifiant et votre mot de passe.");
@@ -22,6 +23,7 @@ namespace Mousquetaire
 
             try
             {
+                // Appel de la procédure stockée pour authentifier l'utilisateur avec les paramètres fournis
                 Utilisateur? utilisateur = await StoredProcedureExecutor.QuerySingleAsync(
                     "dbo.AuthentifierUtilisateur",
                     reader => new Utilisateur
@@ -49,7 +51,7 @@ namespace Mousquetaire
                     AfficherStatut("Identifiant ou mot de passe incorrect.");
                     return;
                 }
-
+                // Création et affichage de la fenêtre principale avec l'utilisateur authentifié en paramètre
                 FenetrePrincipale fenetrePrincipale = new FenetrePrincipale(utilisateur);
                 fenetrePrincipale.Show();
                 Close();

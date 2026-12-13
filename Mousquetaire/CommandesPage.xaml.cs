@@ -12,6 +12,7 @@ namespace Mousquetaire;
 
 public partial class CommandesPage : Page
 {
+    // Paramètres facultatifs pour la page
     private readonly int? idZone;
     private readonly int? idPreparateur;
     private readonly bool estTableauDeBord;
@@ -21,6 +22,7 @@ public partial class CommandesPage : Page
     private ListSortDirection directionTri = ListSortDirection.Ascending;
 
     public CommandesPage(
+        // Paramètres facultatifs pour la page
         int? idZone = null,
         bool estResponsable = false,
         bool estPreparateur = false,
@@ -33,6 +35,7 @@ public partial class CommandesPage : Page
         this.estTableauDeBord = estTableauDeBord;
 
         // Création du titre de la page en fonction de la commande avec ternaires
+        // Tableau de bord Globale avec toutes les zones / Préparateur avec sa zone / Responsable avec toutes les zones
         PageTitleText.Text = estTableauDeBord
             ? "Accueil"
             : estPreparateur
@@ -47,6 +50,7 @@ public partial class CommandesPage : Page
                 ? "Commandes affectées à votre zone de préparation."
                 : "Suivi des commandes, de leur zone de préparation et de leur avancement.";
 
+        // Masquer les colonnes de la listView en fonction du rôle de l'utilisateur
         if (!estResponsable && !estTableauDeBord)
         {
             CommandesGridView.Columns.Remove(StatutGlobalColumn);
@@ -62,7 +66,6 @@ public partial class CommandesPage : Page
             StatsCardsPanel.Visibility = Visibility.Collapsed;
             ZonesPanel.Visibility = Visibility.Collapsed;
         }
-
         Loaded += CommandesPage_Loaded;
     }
 
@@ -71,6 +74,7 @@ public partial class CommandesPage : Page
         StatusText.Text = "Chargement des commandes...";
         StatusText.Visibility = Visibility.Visible;
 
+        // Récupération des commandes depuis la base de données via la procédure stockée
         try
         {
             IReadOnlyList<CommandeSuivi> commandes = await StoredProcedureExecutor.QueryListAsync(
@@ -83,10 +87,12 @@ public partial class CommandesPage : Page
                         reader.GetString(reader.GetOrdinal("statutCommande")));
                     string statutPreparation = FormaterStatut(
                         reader.GetString(reader.GetOrdinal("statutPreparation")));
+                    // Calcul de l'avancement en pourcentage avec gestion du cas où la quantité est nulle
                     double avancement = quantite == 0
                         ? 0
                         : Math.Round((double)quantitePreparee / quantite * 100);
 
+                    // Création d'un objet CommandeSuivi avec les données récupérées
                     return new CommandeSuivi
                     {
                         IdCommande = reader.GetInt32(reader.GetOrdinal("idCommande")),
@@ -104,14 +110,6 @@ public partial class CommandesPage : Page
                         Magasin = reader.GetString(reader.GetOrdinal("magasin"))
                     };
                 },
-                new SqlParameter("@statut", System.Data.SqlDbType.NVarChar, 20)
-                {
-                    Value = DBNull.Value
-                },
-                new SqlParameter("@idMagasin", System.Data.SqlDbType.Int)
-                {
-                    Value = DBNull.Value
-                },
                 new SqlParameter("@idZone", System.Data.SqlDbType.Int)
                 {
                     Value = idZone.HasValue ? idZone.Value : DBNull.Value
@@ -122,20 +120,26 @@ public partial class CommandesPage : Page
             {
                 commandesView.Filter = FiltrerCommande;
             }
+            // Définition de la source de données pour la ListView des commandes
             CommandesListView.ItemsSource = commandesView;
+            // Récupération des zones distinctes pour le ComboBox de filtrage sans faire de nouvelle requête à la base de données
             List<string> zones = commandes
                 .Select(commande => commande.Zone)
                 .Distinct()
+                // Tri des zones par ordre alphabétique
                 .OrderBy(zone => zone)
                 .ToList();
+
             if (!idZone.HasValue)
             {
                 zones.Insert(0, "Toutes les zones");
             }
-
             ZoneComboBox.ItemsSource = zones;
             StatutComboBox.ItemsSource = new[] { "Tous les statuts" }
-                .Concat(commandes.Select(commande => commande.StatutZone).Distinct().OrderBy(statut => statut))
+                .Concat(commandes.Select(commande => commande.StatutZone)
+                .Distinct()
+                // Tri des statuts par ordre alphabétique
+                .OrderBy(statut => statut))
                 .ToList();
             ZoneComboBox.SelectedIndex = 0;
             StatutComboBox.SelectedIndex = 0;
@@ -150,13 +154,14 @@ public partial class CommandesPage : Page
     // Système de trie
     private void CommandeHeader_Click(object sender, RoutedEventArgs e)
     {
+        // Vérif que l'on est dans le suivi des commandes et que l'on a bien cliqué sur un header de colonne
         if (estTableauDeBord
             || commandesView is null
             || e.OriginalSource is not GridViewColumnHeader { Column: GridViewColumn colonne })
         {
             return;
         }
-
+        // Détermination de la propriété à trier en fonction de la colonne cliquée
         string? propriete = colonne == NumeroCommandeColumn ? nameof(CommandeSuivi.IdCommande)
             : colonne == MagasinColumn ? nameof(CommandeSuivi.Magasin)
             : colonne == ZoneColumn ? nameof(CommandeSuivi.Zone)
@@ -165,11 +170,12 @@ public partial class CommandesPage : Page
             : colonne == StatutGlobalColumn ? nameof(CommandeSuivi.StatutGlobal)
             : null;
 
+        // Si la colonne cliquée n'est pas une colonne triable, on quitte la méthode
         if (propriete is null)
         {
             return;
         }
-
+       
         if (colonneTriee == colonne)
         {
             directionTri = directionTri == ListSortDirection.Ascending
@@ -187,7 +193,7 @@ public partial class CommandesPage : Page
             enteteColonneTriee = colonne.Header?.ToString();
             directionTri = ListSortDirection.Ascending;
         }
-
+       
         commandesView.SortDescriptions.Clear();
         commandesView.SortDescriptions.Add(new SortDescription(propriete, directionTri));
         commandesView.Refresh();
@@ -210,7 +216,7 @@ public partial class CommandesPage : Page
         {
             return;
         }
-
+        // Rafraîchissement de la vue pour appliquer les filtres
         commandesView.Refresh();
         ActualiserNombreCommandes();
     }
@@ -221,8 +227,9 @@ public partial class CommandesPage : Page
         {
             return false;
         }
-
+        // Récupération du texte de recherche et suppression des espaces avec Trim()
         string recherche = RechercheTextBox.Text.Trim();
+        //
         bool correspondRecherche = string.IsNullOrEmpty(recherche)
             || commande.NumeroCommande.Contains(recherche, StringComparison.OrdinalIgnoreCase)
             || commande.Magasin.Contains(recherche, StringComparison.OrdinalIgnoreCase)
@@ -241,20 +248,27 @@ public partial class CommandesPage : Page
 
     private void ActualiserNombreCommandes()
     {
+        // Récupération des commandes actuellement affichées dans la ListView
         List<CommandeSuivi> commandesAffichees = CommandesListView.Items
             .Cast<CommandeSuivi>()
             .ToList();
+
+        // Mise à jour du texte de statut en fonction du nombre de commandes affichées
         StatusText.Text = commandesAffichees.Count == 0
             ? "Aucune commande ne correspond aux filtres."
             : $"{commandesAffichees.Count} préparation(s) affichée(s).";
 
+        // Mise à jour des statistiques en fonction des commandes affichées
         CommandesEnCoursText.Text = commandesAffichees
+            // Filtrage des commandes dont le statut global est "En cours"
             .Where(commande => commande.StatutGlobal == "En cours")
+            // Sélection des identifiants de commande pour éviter les doublons avec distinct()
             .Select(commande => commande.IdCommande)
             .Distinct()
             .Count()
             .ToString();
 
+        // Filtrage des commandes dont le statut global est "Terminée" et dont la date de fin de préparation est aujourd'hui
         TermineesAujourdhuiText.Text = commandesAffichees
             .Where(commande => commande.StatutZone == "Terminée" && commande.DateFinPreparation?.Date == DateTime.Today)
             .Select(commande => (commande.IdCommande, commande.Zone))
@@ -262,11 +276,13 @@ public partial class CommandesPage : Page
             .Count()
             .ToString();
 
+        // Calcul du nombre total de problèmes dans les commandes affichées
         ProblemesText.Text = commandesAffichees.Sum(commande => commande.NbProblemes).ToString();
         UnitesRestantesText.Text = commandesAffichees
             .Sum(commande => Math.Max(0, commande.QuantiteDemandee - commande.QuantitePreparee))
             .ToString("N0");
 
+        // Mise à jour de l'ItemsSource de l'ItemsControl pour afficher le résumé par zone
         ZonesItemsControl.ItemsSource = commandesAffichees
             .GroupBy(commande => commande.Zone)
             .OrderBy(groupe => groupe.Key)
@@ -275,6 +291,8 @@ public partial class CommandesPage : Page
                 int total = groupe.Sum(commande => commande.QuantiteDemandee);
                 int preparee = groupe.Sum(commande => commande.QuantitePreparee);
                 double avancement = total == 0 ? 0 : Math.Round((double)preparee / total * 100);
+
+                // Création d'un objet ZonePreparationResume pour chaque groupe de commandes par zone
                 return new ZonePreparationResume
                 {
                     Zone = groupe.Key,
@@ -288,28 +306,32 @@ public partial class CommandesPage : Page
 
     private void OuvrirCommande_Click(object sender, RoutedEventArgs e)
     {
+        // Vérification que le sender est un Button et que son Tag contient un int représentant l'id de la commande
         if (sender is not Button { Tag: int idCommande })
         {
             return;
         }
 
+        // Navigation vers la page de préparation de la commande avec les paramètres nécessaires
         NavigationService?.Navigate(new PreparationCommandePage(idCommande, idZone, idPreparateur));
     }
 
     private static string FormaterStatut(string statut)
     {
+        // Conversion des statuts de la base de données en statuts plus lisibles pour l'utilisateur
         return statut switch
         {
             "AAssigner" or "Assignee" => "À préparer",
             "EnCours" => "En cours",
             "Importee" => "Importée",
             "Terminee" => "Terminée",
+            // Cas par défaut pour faire fonctionner le switch
             _ => statut
         };
     }
 }
 
-public sealed class ZonePreparationResume
+public class ZonePreparationResume
 {
     public string Zone { get; init; } = string.Empty;
 

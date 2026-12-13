@@ -11,6 +11,7 @@ namespace Mousquetaire
         private readonly int idCariste;
         private readonly Action<int>? demandeConsultee;
 
+        // On ajoute des parametres pour l'identifiant du cariste et une action à exécuter lorsqu'une demande est consultée
         public DemandesPage(int idCariste, Action<int>? demandeConsultee = null)
         {
             InitializeComponent();
@@ -18,11 +19,13 @@ namespace Mousquetaire
             this.demandeConsultee = demandeConsultee;
         }
 
+        // Gestionnaire d'événement pour le changement de sélection dans la ListView des demandes
         private async void DemandesListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             PaletteDeplaceeCheckBox.IsChecked = false;
             PalettesEtagesListView.SelectedItem = null;
 
+            // Vérification que l'élément sélectionné est bien une demande de palette
             if (DemandesListView.SelectedItem is not DemandePalette demande)
             {
                 DetailsFields.Visibility = Visibility.Collapsed;
@@ -32,8 +35,9 @@ namespace Mousquetaire
                 MettreAJourActionsConfirmation();
                 return;
             }
-
+            // On invoque l'action de consultation de la demande
             demandeConsultee?.Invoke(demande.IdDemande);
+
             DetailsNumero.Text = demande.NumeroDemande;
             DetailsHeure.Text = demande.DateDemande.ToString("dd/MM/yyyy HH:mm");
             DetailsPreparateur.Text = demande.Preparateur;
@@ -50,6 +54,7 @@ namespace Mousquetaire
             PalettesStatusText.Text = "Chargement des emplacements...";
             PalettesEtagesListView.ItemsSource = null;
 
+            // On récupère la liste des palettes disponibles pour le produit de la demande via une procédure stockée
             try
             {
                 IReadOnlyList<PaletteDisponible> palettes = await StoredProcedureExecutor.QueryListAsync(
@@ -74,7 +79,7 @@ namespace Mousquetaire
                 {
                     return;
                 }
-
+                // Si la demande a un IdPalette spécifique, on filtre la liste des palettes pour ne garder que celle-ci
                 if (demande.IdPalette.HasValue)
                 {
                     palettes = palettes
@@ -110,6 +115,7 @@ namespace Mousquetaire
 
         private async void ConfirmerStockage_Click(object sender, RoutedEventArgs e)
         {
+            // 
             if (DemandesListView.SelectedItem is not DemandePalette demande
                 || demande.IdEmplacementPicking is not int idEmplacementPicking
                 || PalettesEtagesListView.SelectedItem is not PaletteDisponible palette
@@ -117,9 +123,10 @@ namespace Mousquetaire
             {
                 return;
             }
-
+         
             ConfirmerStockageButton.IsEnabled = false;
 
+            // On appelle la procédure stockée pour confirmer le stockage de la palette dans l'emplacement de picking
             try
             {
                 ResultatOperationPreparation? resultat = await StoredProcedureExecutor.QuerySingleAsync(
@@ -136,11 +143,13 @@ namespace Mousquetaire
 
                 if (resultat is null)
                 {
-                    throw new InvalidOperationException("La procédure de confirmation n’a retourné aucun résultat.");
+                    StatusText.Text = "La procédure de confirmation n’a retourné aucun résultat.";
+                    return;
                 }
 
                 if (resultat.Succes)
                 {
+                    // Si la confirmation a réussi, on recharge la liste des demandes pour refléter les changements (async pour ne pas bloquer l'interface)
                     await ChargerDemandesAsync();
                 }
 
@@ -148,22 +157,9 @@ namespace Mousquetaire
             }
             catch (SqlException ex)
             {
-                if (ex.Number is 51017 or 51020)
-                {
-                    if (await ChargerDemandesAsync(demande.IdDemande))
-                    {
-                        StatusText.Text = "L’emplacement a changé ou a été pris. La demande a été actualisée : vérifiez la nouvelle place libre avant de déplacer la palette.";
-                    }
-                }
-                else
-                {
-                    StatusText.Text = $"Erreur SQL {ex.Number} : {ex.Message}";
-                }
+                StatusText.Text = $"Erreur SQL {ex.Number} : {ex.Message}";
             }
-            catch (InvalidOperationException ex)
-            {
-                StatusText.Text = ex.Message;
-            }
+            // S'execute dans les deux cas (Try / Catch) pour mettre à jour l'état des boutons et cases à cocher
             finally
             {
                 MettreAJourActionsConfirmation();
@@ -175,6 +171,7 @@ namespace Mousquetaire
             await ChargerDemandesAsync();
         }
 
+        // Chargement d'une procédure stockée pour récupérer la liste des demandes de palettes et les afficher dans la ListView
         private async Task<bool> ChargerDemandesAsync(int? idDemandeSelectionnee = null)
         {
             StatusText.Text = "Chargement des demandes...";
@@ -224,13 +221,22 @@ namespace Mousquetaire
 
         private void MettreAJourActionsConfirmation()
         {
-            bool peutConfirmer = DemandesListView.SelectedItem is DemandePalette
-                { Statut: "Demandee" or "EnCours", IdEmplacementPicking: not null }
-                && PalettesEtagesListView.SelectedItem is PaletteDisponible;
+            // Vérification que la demande sélectionnée est valide pour la confirmation
+            bool demandeValide = false;
+            if (DemandesListView.SelectedItem is DemandePalette demande)
+            {
+                bool statutValide = demande.Statut == "Demandee"
+                    || demande.Statut == "EnCours";
+                bool emplacementPickingExiste = demande.IdEmplacementPicking.HasValue;
+                demandeValide = statutValide && emplacementPickingExiste;
+            }
+
+            bool paletteSelectionnee = PalettesEtagesListView.SelectedItem is PaletteDisponible;
+            bool peutConfirmer = demandeValide && paletteSelectionnee;
 
             PaletteDeplaceeCheckBox.IsEnabled = peutConfirmer;
-            ConfirmerStockageButton.IsEnabled = peutConfirmer
-                && PaletteDeplaceeCheckBox.IsChecked == true;
+            bool paletteDeplaceeConfirmee = PaletteDeplaceeCheckBox.IsChecked == true;
+            ConfirmerStockageButton.IsEnabled = peutConfirmer && paletteDeplaceeConfirmee;
         }
     }
 }

@@ -12,6 +12,8 @@ namespace Mousquetaire;
 public partial class RackStoragePage : Page, INotifyPropertyChanged
 {
     private const string SearchPlaceholder = "Rechercher un produit...";
+
+    // Emplacements chargés pour l'allée sélectionnée et emplacement actuellement sélectionné.
     private List<RackSlot> allSlots = new();
     private RackSlot? selectedSlot;
     private string statusMessage = "Chargement des emplacements...";
@@ -26,6 +28,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    // Données liées à l'interface : lignes affichées, en-têtes et sélection courante.
     public ObservableCollection<RackRow> VisibleRows { get; } = new();
 
     public IReadOnlyList<string> ColumnHeaders { get; } = Enumerable.Range(1, 10)
@@ -52,6 +55,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Met à jour la sélection visuelle de l'emplacement dans le rack.
     private void SelectSlot(RackSlot? slot)
     {
         if (SelectedSlot is not null)
@@ -66,6 +70,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Charge les zones une seule fois lorsque la page est affichée.
     private async void RackStoragePage_Loaded(object sender, RoutedEventArgs e)
     {
         if (isInitialized)
@@ -77,6 +82,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         await LoadZonesAsync();
     }
 
+    // Récupère les zones disponibles, puis sélectionne une zone initiale et charge ses allées.
     private async Task LoadZonesAsync()
     {
         isLoading = true;
@@ -109,6 +115,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Recharge les allées lorsque l'utilisateur change de zone.
     private async void Zone_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (isLoading || !IsLoaded || ZoneComboBox.SelectedItem is not RackZone)
@@ -119,6 +126,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         await LoadAislesAsync();
     }
 
+    // Charge les allées de la zone sélectionnée, puis affiche le rack de l'allée choisie.
     private async Task LoadAislesAsync()
     {
         if (ZoneComboBox.SelectedItem is not RackZone zone)
@@ -163,6 +171,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         await LoadRackAsync();
     }
 
+    // Réinitialise l'affichage du rack et la synthèse lorsqu'une erreur empêche le chargement.
     private void StatusTextForError(string message)
     {
         StatusMessage = message;
@@ -173,6 +182,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         UpdateSummary(0);
     }
 
+    // Sélectionne l'emplacement correspondant à la cellule cliquée.
     private void RackCell_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: RackSlot slot })
@@ -182,6 +192,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Réapplique le filtre dès que le texte de recherche change.
     private void ProductSearch_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (IsLoaded)
@@ -190,6 +201,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Retire le texte indicatif lorsque le champ de recherche reçoit le focus.
     private void ProductSearch_GotFocus(object sender, RoutedEventArgs e)
     {
         if (ProductSearchTextBox.Text == SearchPlaceholder)
@@ -199,6 +211,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Rétablit le texte indicatif si le champ est laissé vide.
     private void ProductSearch_LostFocus(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(ProductSearchTextBox.Text))
@@ -208,6 +221,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Charge depuis la base les emplacements correspondant à la zone et à l'allée choisies.
     private async Task LoadRackAsync()
     {
         if (ZoneComboBox.SelectedItem is not RackZone zone || AisleComboBox.SelectedItem is not AisleOption aisle)
@@ -272,6 +286,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Filtre les emplacements par produit, reconstruit les rangées et conserve si possible la sélection.
     private void ApplyFilters(string? preferredCode = null)
     {
         if (AisleComboBox.SelectedItem is not AisleOption aisle)
@@ -314,6 +329,7 @@ public partial class RackStoragePage : Page, INotifyPropertyChanged
         }
     }
 
+    // Met à jour les compteurs d'occupation de l'allée affichée.
     private void UpdateSummary(int aisle)
     {
         int occupied = allSlots.Count(slot => slot.State == "Occupied");

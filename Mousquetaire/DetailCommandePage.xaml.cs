@@ -11,11 +11,13 @@ public partial class DetailCommandePage : Page
     private readonly int idCommande;
     private readonly int? idZone;
 
+    // Paramètre pour afficher le détail d'une commande spécifique avec un identifiant de zone optionnel
     public DetailCommandePage(int idCommande, int? idZone)
     {
         InitializeComponent();
         this.idCommande = idCommande;
         this.idZone = idZone;
+        // Mise à jour du titre de la page avec l'identifiant de la commande
         TitreText.Text = $"Commande CMD-{idCommande}";
         Loaded += DetailCommandePage_Loaded;
     }
@@ -27,8 +29,7 @@ public partial class DetailCommandePage : Page
         try
         {
             // IReadOnlyList -> Collection Read Only
-            // Await -> Asynchrone pour éviter de bloqué
-            // l'application lors de l'exec de la ProcStockée
+            // Await -> Asynchrone pour éviter de bloqué l'application lors de l'execution de la procédure stockée
             IReadOnlyList<LigneCommandeDetail> lignes = await StoredProcedureExecutor.QueryListAsync(
                 "dbo.ListerLignesCommande",
                 reader => new LigneCommandeDetail
@@ -54,6 +55,7 @@ public partial class DetailCommandePage : Page
                 });
 
             ProduitsListView.ItemsSource = lignes;
+
             StatusText.Text = lignes.Count == 0
                 ? "Aucun produit à préparer dans cette zone."
                 : $"{lignes.Count} produit(s) à préparer.";
@@ -66,8 +68,10 @@ public partial class DetailCommandePage : Page
 
     private void Retour_Click(object sender, RoutedEventArgs e)
     {
+        // On tire avantage du NavigationService de WPF pour revenir à la page précédente si possible
         if (NavigationService?.CanGoBack == true)
         {
+            // Retour à la page précédente dans l'historique de navigation de WPF
             NavigationService.GoBack();
         }
     }
