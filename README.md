@@ -47,6 +47,15 @@ Elle permet de suivre une commande depuis sa création jusqu'à sa préparation.
 ## Page des commandes du préparateur :
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/f923ea72-b478-49e7-9f14-5b76a14f7178" />
 
+# Comptes pour tester :
+<div align="center"
+  
+| Identidiant | Mot de passe |
+|---|---|
+| resp | Resp@2026! |
+| cariste | Cariste@2026! |
+| prep_sec| PrepSec@2026! |
+/div>
 ## Modules
 
 | Module | Rôle |
