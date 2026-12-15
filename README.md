@@ -48,13 +48,13 @@ Elle permet de suivre une commande depuis sa création jusqu'à sa préparation.
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/f923ea72-b478-49e7-9f14-5b76a14f7178" />
 
 ## Modules
-
+<p align="center">
 | Module | Rôle |
 |---|---|
 | Responsable | Gestion des commandes et suivi de l'activité |
 | Cariste | Gestion des déplacements et du stock en entrepôt |
 | Préparateur | Préparation des commandes |
-
+</p>
 ## Technologies
 
 - C# (Visual Studio, WPF, interface MDI)
