@@ -12,7 +12,7 @@ Projet BTS SIO SLAM (AP2).
 Application client/serveur en C# (fenêtre MDI) reliée à une base de donnée SQL Server.
 Elle permet de suivre une commande depuis sa création jusqu'à sa préparation.
 
-## Visuelle de l'application 
+## Visuelle de l'application
 
 ## Page de connexion :
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/9fe715ce-2363-433a-b3af-9b61e97930b0" />
@@ -29,13 +29,13 @@ Elle permet de suivre une commande depuis sa création jusqu'à sa préparation.
 ## Confirmation des données ajouter en BDD (Responsable) :
 <img width="959" height="501" alt="image" src="https://github.com/user-attachments/assets/e055a007-ae72-41e9-aabf-7438182fb735" />
 
-## Page de gestion des utilisateurs (Responsable) : 
+## Page de gestion des utilisateurs (Responsable) :
 <img width="959" height="502" alt="image" src="https://github.com/user-attachments/assets/9858888a-5924-4d59-b723-551f004038a5" />
 
-## Ajout et modification des informations utilisateurs (Responsable) : 
+## Ajout et modification des informations utilisateurs (Responsable) :
 <img width="959" height="500" alt="image" src="https://github.com/user-attachments/assets/0d91080d-a76b-4b5a-945e-b92a190d32ae" />
 
-## Page d'accueil (Cariste) : 
+## Page d'accueil (Cariste) :
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/110c5e13-f739-46c1-9cd6-0a7ff2f60644" />
 
 ## Page des demandes de palettes (Cariste) :
@@ -48,21 +48,28 @@ Elle permet de suivre une commande depuis sa création jusqu'à sa préparation.
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/f923ea72-b478-49e7-9f14-5b76a14f7178" />
 
 # Comptes pour tester :
-<div align="center"
-  
-| Identidiant | Mot de passe |
+
+<div align="center">
+
+| Identifiant | Mot de passe |
 |---|---|
 | resp | Resp@2026! |
 | cariste | Cariste@2026! |
-| prep_sec| PrepSec@2026! |
-/div>
+| prep_sec | PrepSec@2026! |
+
+</div>
+
 ## Modules
+
+<div align="center">
 
 | Module | Rôle |
 |---|---|
 | Responsable | Gestion des commandes et suivi de l'activité |
 | Cariste | Gestion des déplacements et du stock en entrepôt |
 | Préparateur | Préparation des commandes |
+
+</div>
 
 ## Technologies
 
@@ -79,15 +86,19 @@ Elle permet de suivre une commande depuis sa création jusqu'à sa préparation.
 
 ## Installation
 
-1. Cloner le dépôt
+1. Télécharger la base de données avec son jeu d'essai : <a href="https://github.com/romaincaniaux-code/Mousquetaire/releases/download/realease_0.1/BDD.PREPORDER.avec.jeux.de.teste.sql">BDD_PrepOrder.sql</a>
+
+2. Exécuter le script SQL dans SSMS (tables, procédures stockées, triggers, jeu d'essai).
+   
+3. Cloner le dépôt :
 
 ```bash
 git clone https://github.com/romaincaniaux-code/Mousquetaire.git
 ```
 
-2. Créer la base de données : exécuter le script SQL dans SSMS (tables, procédures stockées, triggers, jeu d'essai).
-3. Configurer la chaîne de connexion à SQL Server dans le projet (adapter le nom du serveur à votre machine).
-4. Ouvrir `Mousquetaire.slnx` dans Visual Studio, puis lancer avec `F5`.
+4. Configurer la chaîne de connexion à SQL Server dans le projet (adapter le nom du serveur à votre machine).
+   
+5. Ouvrir `Mousquetaire.slnx` dans Visual Studio, puis lancer avec `F5`.
 
 ## Base de données
 
@@ -113,5 +124,5 @@ Livraison : 16/12/2026 à 23h00.
 
 ## Auteurs
 
-- Romain Caniaux
-- Alexis
+- <a href="https://github.com/romaincaniaux-code">CANIAUX Romain</a>
+- <a href="https://github.com/AlexisAlagille">ALAGILLE Alexis</a>
