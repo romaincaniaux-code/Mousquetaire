@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
 
-namespace Mousquetaire.Models;
+namespace Mousquetaire.Class;
 
 public partial class Produit
 {
     public int IdProduit { get; set; }
 
     public string Libelle { get; set; } = null!;
+
+    public decimal? Quantite { get; set; }
+
+    public string? Unite { get; set; }
 
     public int IdZone { get; set; }
 

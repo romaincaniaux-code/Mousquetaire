@@ -1,24 +1,21 @@
 ﻿using System.Windows;
 using Microsoft.Data.SqlClient;
+using Mousquetaire.Class;
 using Mousquetaire.Data;
-using Mousquetaire.Models;
 
 namespace Mousquetaire
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
-    public partial class MainWindow : Window
+    public partial class LoginPage : Window
     {
-        public MainWindow()
+        public LoginPage()
         {
             InitializeComponent();
         }
 
         private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(LoginTextBox.Text) ||
-                string.IsNullOrWhiteSpace(PasswordInput.Password))
+            // Vérification que les champs d'identifiant et de mot de passe ne sont pas vides
+            if (string.IsNullOrWhiteSpace(LoginTextBox.Text) || string.IsNullOrWhiteSpace(PasswordInput.Password))
             {
                 AfficherStatut("Veuillez renseigner votre identifiant et votre mot de passe.");
                 return;
@@ -26,7 +23,8 @@ namespace Mousquetaire
 
             try
             {
-                var utilisateur = await StoredProcedureExecutor.QuerySingleAsync(
+                // Appel de la procédure stockée pour authentifier l'utilisateur avec les paramètres fournis
+                Utilisateur? utilisateur = await StoredProcedureExecutor.QuerySingleAsync(
                     "dbo.AuthentifierUtilisateur",
                     reader => new Utilisateur
                     {
@@ -48,9 +46,15 @@ namespace Mousquetaire
                         Value = PasswordInput.Password
                     });
 
-                AfficherStatut(utilisateur is null
-                    ? "Identifiant ou mot de passe incorrect."
-                    : $"Bienvenue {utilisateur.Prenom} {utilisateur.Nom}");
+                if (utilisateur is null)
+                {
+                    AfficherStatut("Identifiant ou mot de passe incorrect.");
+                    return;
+                }
+                // Création et affichage de la fenêtre principale avec l'utilisateur authentifié en paramètre
+                FenetrePrincipale fenetrePrincipale = new FenetrePrincipale(utilisateur);
+                fenetrePrincipale.Show();
+                Close();
             }
             catch (SqlException ex)
             {
@@ -63,6 +67,5 @@ namespace Mousquetaire
             StatusText.Text = message;
             StatusText.Visibility = Visibility.Visible;
         }
-
     }
 }

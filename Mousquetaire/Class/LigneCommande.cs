@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Mousquetaire.Models;
+namespace Mousquetaire.Class;
 
 public partial class LigneCommande
 {

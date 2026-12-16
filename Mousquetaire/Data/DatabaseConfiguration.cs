@@ -8,7 +8,7 @@ public static class DatabaseConfiguration
     {
         get
         {
-            var server = Environment.GetEnvironmentVariable("PREPORDER_SQL_SERVER");
+            string? server = Environment.GetEnvironmentVariable("PREPORDER_SQL_SERVER");
             if (string.IsNullOrWhiteSpace(server))
             {
                 server = Environment.MachineName;
