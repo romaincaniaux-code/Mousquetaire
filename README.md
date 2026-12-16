@@ -4,50 +4,50 @@
 
 # Mousquetaire — Prep'Order
 
-Il s'agit d'une application de gestion des préparations de commande pour la base logistique Intermarché d'Heudebouville.
+Il s'agit d'une application de gestion des préparations de commandes pour la base logistique Intermarché d'Heudebouville.
 Projet BTS SIO SLAM (AP2).
 
 ## Présentation
 
-Application client/serveur en C# (fenêtre MDI) reliée à une base de donnée SQL Server.
+Application client/serveur en C# (fenêtre MDI) reliée à une base de données SQL Server.
 Elle permet de suivre une commande depuis sa création jusqu'à sa préparation.
 
-## Visuelle de l'application
+## Aperçu de l'application
 
-## Page de connexion :
+### Page de connexion
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/9fe715ce-2363-433a-b3af-9b61e97930b0" />
 
-## Page d'accueil (Responsable) :
+### Page d'accueil (Responsable)
 <img width="957" height="503" alt="image" src="https://github.com/user-attachments/assets/2768992c-69bb-4e6b-9f50-427e754174fb" />
 
-## Page de suivi des commandes (Responsable) :
+### Page de suivi des commandes (Responsable)
 <img width="958" height="503" alt="image" src="https://github.com/user-attachments/assets/713a53a5-5d1a-4c5b-8b77-2f7eaeb3d216" />
 
-## Page d'importation des données CSV (Responsable) :
+### Page d'importation des données CSV (Responsable)
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/0ca5d6d2-384b-49d7-bf4f-60924c1b40db" />
 
-## Confirmation des données ajouter en BDD (Responsable) :
+### Confirmation des données ajoutées en BDD (Responsable)
 <img width="959" height="501" alt="image" src="https://github.com/user-attachments/assets/e055a007-ae72-41e9-aabf-7438182fb735" />
 
-## Page de gestion des utilisateurs (Responsable) :
+### Page de gestion des utilisateurs (Responsable)
 <img width="959" height="502" alt="image" src="https://github.com/user-attachments/assets/9858888a-5924-4d59-b723-551f004038a5" />
 
-## Ajout et modification des informations utilisateurs (Responsable) :
+### Ajout et modification des informations utilisateurs (Responsable)
 <img width="959" height="500" alt="image" src="https://github.com/user-attachments/assets/0d91080d-a76b-4b5a-945e-b92a190d32ae" />
 
-## Page d'accueil (Cariste) :
+### Page d'accueil (Cariste)
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/110c5e13-f739-46c1-9cd6-0a7ff2f60644" />
 
-## Page des demandes de palettes (Cariste) :
+### Page des demandes de palettes (Cariste)
 <img width="958" height="502" alt="image" src="https://github.com/user-attachments/assets/9651156a-65cb-4c5c-b553-abb4b4754b9a" />
 
-## Page d'accueil (Preparateur) :
+### Page d'accueil (Préparateur)
 <img width="959" height="508" alt="image" src="https://github.com/user-attachments/assets/a8c7c205-ec02-4f79-8213-16ec6a677f15" />
 
-## Page des commandes du préparateur :
+### Page des commandes du préparateur
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/f923ea72-b478-49e7-9f14-5b76a14f7178" />
 
-# Comptes pour tester :
+## Comptes de test
 
 <div align="center">
 
@@ -87,9 +87,7 @@ Elle permet de suivre une commande depuis sa création jusqu'à sa préparation.
 ## Installation
 
 1. Télécharger la base de données avec son jeu d'essai : <a href="https://github.com/romaincaniaux-code/Mousquetaire/releases/download/realease_0.1/BDD.PREPORDER.avec.jeux.de.teste.sql">BDD_PrepOrder.sql</a>
-
 2. Exécuter le script SQL dans SSMS (tables, procédures stockées, triggers, jeu d'essai).
-   
 3. Cloner le dépôt :
 
 ```bash
@@ -97,7 +95,6 @@ git clone https://github.com/romaincaniaux-code/Mousquetaire.git
 ```
 
 4. Configurer la chaîne de connexion à SQL Server dans le projet (adapter le nom du serveur à votre machine).
-   
 5. Ouvrir `Mousquetaire.slnx` dans Visual Studio, puis lancer avec `F5`.
 
 ## Base de données
@@ -108,7 +105,7 @@ git clone https://github.com/romaincaniaux-code/Mousquetaire.git
 
 ## Organisation
 
-- Équipe de 2 : Alexis (développeur) ainsi que moi même (Chef de projet)
+- Équipe de 2 : Alexis (développeur) ainsi que moi-même (chef de projet)
 - Suivi des tâches : Trello (cartes + diagramme de Gantt)
 - Git : une branche par carte (`feature/NomDeLaCarte`), fusion dans `develop`.
 
