@@ -1,27 +1,25 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Microsoft.Win32;
 using Mousquetaire.Data;
 using System.Data;
-using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 
 namespace Mousquetaire;
 
-public sealed class LigneImport
+//! Une ligne de commande lue dans le CSV
+public class LigneImport
 {
-    // Propriétés représentant les informations d'une ligne de commande importée
-    public string CleProduit { get; init; } = "";
-    public string Produit { get; init; } = "";
-    public int Quantite { get; init; }
-    public string Zone { get; init; } = "";
+    public string CleProduit { get; set; } = "";
+    public string Produit { get; set; } = "";
+    public int Quantite { get; set; }
+    public string Zone { get; set; } = "";
 }
 
 public partial class ImportationCommandesPage : Page
 {
-    // Liste des lignes de commande importées depuis le fichier CSV
-    private readonly List<LigneImport> lignes = new();
+    private List<LigneImport> lignes = new List<LigneImport>();
 
     public ImportationCommandesPage()
     {
@@ -31,51 +29,34 @@ public partial class ImportationCommandesPage : Page
     public ImportationCommandesPage(string cheminCsv) : this()
     {
         FichierText.Text = Path.GetFileName(cheminCsv);
+        ChargerCsv(cheminCsv);
+    }
 
-        // Lecture du fichier CSV et traitement des lignes pour créer des objets LigneImport
+    //! Lit le fichier CSV et affiche les lignes
+    private void ChargerCsv(string cheminCsv)
+    {
         try
         {
             // Lecture de toutes les lignes du fichier CSV
             string[] lignesCsv = File.ReadAllLines(cheminCsv);
 
+            //! On commence à 1 pour sauter la ligne des titres
             for (int i = 1; i < lignesCsv.Length; i++)
             {
-                // Ignorer les lignes vides
-                if (string.IsNullOrWhiteSpace(lignesCsv[i]))
-                    continue;
-
-                string[] colonnes = lignesCsv[i].Split(',');
-                if (colonnes.Length < 4 ||
-                    !int.TryParse(colonnes[2].Trim(), NumberStyles.Integer,
-                        CultureInfo.InvariantCulture, out int quantite) ||
-                    quantite <= 0)
+                //! On traite seulement les lignes non vides
+                if (lignesCsv[i].Trim() != "")
                 {
-                    throw new FormatException($"La ligne {i + 1} du CSV est invalide.");
+                    LigneImport ligne = LireLigne(lignesCsv[i], i + 1);
+                    lignes.Add(ligne);
                 }
-
-                // Conversion de la zone en majuscules pour correspondre aux valeurs attendues
-                string zone = colonnes[3].Trim().ToUpperInvariant() switch
-                {
-                    "SEC" => "Sec",
-                    "DPH" => "DPH",
-                    "LIQUIDE" => "Liquide",
-                    _ => throw new FormatException(
-                        $"Zone inconnue à la ligne {i + 1} du CSV.")
-                };
-
-                // Création d'un objet LigneImport avec les données extraites de la ligne CSV
-                lignes.Add(new LigneImport
-                {
-                    CleProduit = colonnes[0].Trim(),
-                    Produit = colonnes[1].Trim(),
-                    Quantite = quantite,
-                    Zone = zone
-                });
             }
 
             LignesCommandesGrid.ItemsSource = lignes;
             ResumeText.Text = $"{lignes.Count} ligne(s) importée(s)";
-            AfficherTotaux();
+
+            SecResumeText.Text = CalculerResume("Sec");
+            DphResumeText.Text = CalculerResume("DPH");
+            LiquideResumeText.Text = CalculerResume("Liquide");
         }
         catch (IOException ex)
         {
@@ -83,25 +64,74 @@ public partial class ImportationCommandesPage : Page
         }
         catch (FormatException ex)
         {
+            //! Une ligne est fausse : on n'importe rien
+            lignes.Clear();
             ErreurText.Text = ex.Message;
         }
     }
 
-    private void AfficherTotaux()
+    //! Transforme une ligne de texte en objet LigneImport
+    private LigneImport LireLigne(string texte, int numero)
     {
-        string Resume(string zone)
+        string[] colonnes = texte.Split(',');
+
+        if (colonnes.Length < 4)
         {
-            // Filtrer les lignes par zone et calculer le nombre de produits et la somme des quantités pour cette zone
-            List<LigneImport> produits = lignes.Where(x => x.Zone == zone).ToList();
-            return $"{zone} — {produits.Count} produits · " +
-                   $"{produits.Sum(x => x.Quantite)} unités";
+            throw new FormatException($"Ligne {numero} : il manque des colonnes.");
         }
 
-        SecResumeText.Text = Resume("Sec");
-        DphResumeText.Text = Resume("DPH");
-        LiquideResumeText.Text = Resume("Liquide");
+        int quantite;
+        bool estUnNombre = int.TryParse(colonnes[2], out quantite);
+
+        if (!estUnNombre || quantite <= 0)
+        {
+            throw new FormatException($"Ligne {numero} : quantité invalide.");
+        }
+
+        LigneImport ligne = new LigneImport();
+        ligne.CleProduit = colonnes[0].Trim();
+        ligne.Produit = colonnes[1].Trim();
+        ligne.Quantite = quantite;
+        ligne.Zone = LireZone(colonnes[3], numero);
+
+        return ligne;
     }
 
+    //! Vérifie la zone et retourne son nom correct
+    private string LireZone(string texte, int numero)
+    {
+        switch (texte.Trim().ToUpper())
+        {
+            case "SEC":
+                return "Sec";
+            case "DPH":
+                return "DPH";
+            case "LIQUIDE":
+                return "Liquide";
+            default:
+                throw new FormatException($"Ligne {numero} : zone inconnue.");
+        }
+    }
+
+    //! Compte les produits et les unités d'une zone
+    private string CalculerResume(string zone)
+    {
+        int nbProduits = 0;
+        int nbUnites = 0;
+
+        foreach (LigneImport ligne in lignes)
+        {
+            if (ligne.Zone == zone)
+            {
+                nbProduits++;
+                nbUnites += ligne.Quantite;
+            }
+        }
+
+        return $"{zone} — {nbProduits} produits · {nbUnites} unités";
+    }
+
+    //! Envoie la commande à la base de données
     private async void Valider_Click(object sender, RoutedEventArgs e)
     {
         ErreurText.Text = "";
@@ -112,6 +142,7 @@ public partial class ImportationCommandesPage : Page
             return;
         }
 
+        //! Tableau attendu par la procédure stockée
         DataTable table = new DataTable();
         table.Columns.Add("Libelle", typeof(string));
         table.Columns.Add("Quantite", typeof(int));
@@ -119,33 +150,26 @@ public partial class ImportationCommandesPage : Page
 
         // Remplissage de la DataTable avec les lignes importées pour l'insertion dans la base de données   
         foreach (LigneImport ligne in lignes)
+        {
             table.Rows.Add(ligne.Produit, ligne.Quantite, ligne.Zone);
+        }
 
         try
         {
-            // TODO : Utiliser StoredProcedureExecutor.QueryListAsync pour exécuter la procédure stockée d'importation de commande
+            using (SqlConnection connexion = new SqlConnection(DatabaseConfiguration.ConnectionString))
+            using (SqlCommand commande = new SqlCommand("dbo.ImporterCommande", connexion))
+            {
+                commande.CommandType = CommandType.StoredProcedure;
 
-            await using SqlConnection connexion =
-                new SqlConnection(DatabaseConfiguration.ConnectionString);
-            await using SqlCommand commande =
-                new SqlCommand("dbo.ImporterCommande", connexion)
-                {
-                    CommandType = CommandType.StoredProcedure
-                };
+                SqlParameter parametre = commande.Parameters.Add("@Lignes", SqlDbType.Structured);
+                parametre.TypeName = "dbo.LigneImportCommande";
+                parametre.Value = table;
 
-            SqlParameter paramLignes =
-                commande.Parameters.Add("@Lignes", SqlDbType.Structured);
-            paramLignes.TypeName = "dbo.LigneImportCommande";
-            paramLignes.Value = table;
+                await connexion.OpenAsync();
+                var idCommande = await commande.ExecuteScalarAsync();
 
-            await connexion.OpenAsync();
-            object? idCommande = await commande.ExecuteScalarAsync();
-
-            MessageBox.Show(
-                $"Commande {idCommande} importée avec succès.",
-                "Import terminé",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+                MessageBox.Show($"Commande {idCommande} importée avec succès.");
+            }
         }
         catch (SqlException ex)
         {
@@ -153,21 +177,16 @@ public partial class ImportationCommandesPage : Page
         }
     }
 
+    //! Choisit un fichier CSV puis recharge la page
     private void ImporterCsv_Click(object sender, RoutedEventArgs e)
     {
-        // Ouvrir un dialogue pour sélectionner un fichier CSV à importer
-        OpenFileDialog dialogue = new OpenFileDialog
-        {
-            Title = "Sélectionner un fichier CSV",
-            Filter = "Fichiers CSV (*.csv)|*.csv|Tous les fichiers (*.*)|*.*",
-            CheckFileExists = true
-        };
+        OpenFileDialog dialogue = new OpenFileDialog();
+        dialogue.Title = "Sélectionner un fichier CSV";
+        dialogue.Filter = "Fichiers CSV (*.csv)|*.csv";
 
         if (dialogue.ShowDialog() == true)
         {
-            NavigationService?.Navigate(
-                new ImportationCommandesPage(dialogue.FileName));
+            NavigationService.Navigate(new ImportationCommandesPage(dialogue.FileName));
         }
     }
-
 }
